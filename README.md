@@ -20,6 +20,8 @@ We selected **reveal.js** as our target framework and **Langium** as our DSL imp
 
 ## Team Members
 
+- [**Julien Deantoni**]
+from an original idea developped by:
 - [**Roxane BACON**](https://github.com/RoxaneBacon)
 - [**Baptiste LACROIX**](https://github.com/BaptisteLacroix)
 - [**Baptiste ROYER**](https://github.com/BaptisteRoyer24)
