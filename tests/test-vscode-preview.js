@@ -98,8 +98,10 @@ async function main() {
     assert.ok(panel.webview.html.includes('Content-Security-Policy'));
     assert.ok(panel.webview.html.includes('worker-src blob:'));
     assert.match(panel.webview.html, /Reveal\.initialize\(\{\s*hash: false,/);
+    assert.ok(!panel.webview.html.includes('sd-image-lightbox'));
     const standalone = await new CompilerService().compile(document.text);
     assert.match(standalone.html, /Reveal\.initialize\(\{\s*hash: true,/);
+    assert.ok(standalone.html.includes('sd-image-lightbox'));
     callbacks.message({ type: 'ready' });
     assert.deepStrictEqual(messages.pop(), { type: 'slide', index: 0 });
 

@@ -68,6 +68,8 @@ Les métadonnées définissent les informations générales de votre présentati
 | `theme`                        | Non         | Thème visuel (ex: "dark", "light")                          |
 | `logo`                         | Non         | URL du logo                                                 |
 | `css`                          | Non         | URL d'une feuille de style personnalisée                    |
+| `footer`                       | Non         | Pied de page avec titre et auteur (`"true"` ou `"false"`)   |
+| `cover-image`                  | Non         | Image locale ou URI base64 sous le contenu de la première slide |
 | `transition`                   | Non         | Transition souhaitée au travers des slides                  |
 | `chalkboard`                   | Non         | Activer le tableau blanc (ex: "true", "false")              |
 | `chalkboard-theme`             | Non         | Thème du tableau blanc (ex: "chalkboard", "whiteboard")     |
@@ -366,6 +368,15 @@ Syntaxe identique à Markdown pour insérer des images et vidéos.
 
 ![Photo avec description](https://example.com/image.png)
 ```
+
+Dans une présentation HTML autonome, cliquez sur une image de slide (ou
+sélectionnez-la au clavier et appuyez sur Entrée/Espace) pour l'agrandir.
+Utilisez **Actual size** ou cliquez sur l'image agrandie pour zoomer, puis
+faites défiler pour vous déplacer. **Close**, Échap ou un clic sur le fond
+ferme l'image. Une image dans un lien conserve son comportement de lien.
+Les arrière-plans, logos d'en-tête et calques de dessin ne sont pas inclus.
+Cette fonctionnalité est désactivée dans les prévisualisations et ne modifie
+pas les exports PDF.
 
 ### Vidéos
 
@@ -692,6 +703,26 @@ SlideDeck propose des **templates de présentation** prêts à l'emploi dans le 
 2. Modifiez les métadonnées (author, title, etc.)
 3. Remplacez le contenu des slides par votre contenu
 4. Compilez le fichier
+
+Un fichier partagé peut aussi commencer par `@template` et laisser `author`
+ou `title` à la présentation qui l'importe :
+
+```sdml
+@template
+{
+    author: "Votre nom"
+    footer: "true"
+    cover-image: "images/cover.jpg"
+}
+```
+
+La présentation doit fournir les champs manquants après `@import`. Le pied de
+page affiche le titre et l'auteur sur chaque slide. L'image locale ou URI
+`data:image/...;base64,...` est centrée sous le contenu de la première slide.
+Placez ces options après `css` et avant
+`transition`. Le chemin d'une image héritée est relatif au template ; une
+image définie dans la présentation est relative à celle-ci. `footer: "false"`
+désactive le pied de page.
 
 ### Exemple - Utilisation du template Academic
 

@@ -36,7 +36,7 @@ async function buildPreviews() {
                     ? path.join(temporaryDirectory, 'talk.slidedeck')
                     : path.join(root, 'talk.slidedeck');
                 const output = path.join(outputDirectory, filename);
-                const result = await compiler.compile(decodeHtml(content), undefined, sourcePath, undefined, output);
+                const result = await compiler.compile(decodeHtml(content), undefined, sourcePath, { imageLightbox: false }, output);
                 if (result.error) throw new Error(`Cannot render ${page}/${name}: ${result.error}`);
                 if (!result.slideCount) throw new Error(`Example ${page}/${name} has no slides.`);
                 fs.writeFileSync(output, result.html);

@@ -2,8 +2,12 @@ grammar SlideDeck
 
 // A document may be empty; metadata, when present, precedes all slides.
 entry Presentation:
-    (template=TemplateImport (overrides=MetadataOverrides)? | metadata=Metadata)?
+    (templateDefinition=TemplateDefinition | template=TemplateImport (overrides=MetadataOverrides)? | metadata=Metadata)?
     (slides=SlideSection)?;
+
+// A reusable template may leave author or title to the importing presentation.
+TemplateDefinition:
+    TEMPLATE_DEFINITION metadata=MetadataOverrides;
 
 // A template import can be followed by a partial metadata block of overrides.
 TemplateImport:
@@ -11,6 +15,7 @@ TemplateImport:
 
 MetadataOverrides:
     '{' ('author' ':' author=STRING)? ('title' ':' title=STRING)? ('theme' ':' theme=STRING)? ('logo' ':' logo=STRING)? ('css' ':' css=STRING)?
+    (FOOTER_KEY footer=STRING)? (COVER_IMAGE_KEY coverImage=STRING)?
     ('transition' ':' transition=STRING)?
     ('chalkboard' ':' chalkboard=STRING)? ('chalkboard-theme' ':' chalkboardTheme=STRING)?
     ('chalkboard-boardmarker-width' ':' chalkboardBoardmarkerWidth=STRING)? ('chalkboard-chalk-width' ':' chalkboardChalkWidth=STRING)?
@@ -24,6 +29,7 @@ SlideSection:
 // Metadata properties have the order shown here; author and title are required.
 Metadata:
     '{' 'author' ':' author=STRING 'title' ':' title=STRING ('theme' ':' theme=STRING)? ('logo' ':' logo=STRING)? ('css' ':' css=STRING)? 
+    (FOOTER_KEY footer=STRING)? (COVER_IMAGE_KEY coverImage=STRING)?
     ('transition' ':' transition=STRING)?
     ('chalkboard' ':' chalkboard=STRING)? ('chalkboard-theme' ':' chalkboardTheme=STRING)? 
     ('chalkboard-boardmarker-width' ':' chalkboardBoardmarkerWidth=STRING)? ('chalkboard-chalk-width' ':' chalkboardChalkWidth=STRING)? 
@@ -129,6 +135,10 @@ VisualizationType returns string:
 terminal TEMPLATE_IMPORT returns string:
     /@import[ \t]+"(?:\\.|[^"\\\r\n])*"/;
 
+terminal TEMPLATE_DEFINITION: /@template(?=[ \t]*(?:\r?\n|\{))/;
+terminal FOOTER_KEY: /footer[ \t]*:/;
+terminal COVER_IMAGE_KEY: /cover-image[ \t]*:/;
+
 terminal CODE_BLOCK returns string:
     /```[a-zA-Z0-9_\-]*(?:\s*\[(?:(?:highlight:\s*(?:block|function|class|line-by-line|all|none))|(?:lines:\s*["'][^"']+["'])|(?:start:\s*\d+)|\s)+\])?[\r\n]([\s\S]*?)```/;
 
@@ -176,7 +186,7 @@ terminal BOOLEAN returns boolean:
 // Exclude line prefixes and keywords reserved for other constructs. This token
 // covers an entire remaining line; comments within slide text stay as text.
 terminal PARAGRAPH_TEXT returns string:
-    /(?!@import[ \t]+")(?!(###|##|#)[ \t]+)(?![ \t]*[\-\*\+][ \t]+)(?![ \t]*[0-9]+\.[ \t]+)(?![ \t]*\/(?:\/|\*))(?!>)(?!\!\[[^\]]+\]\()(?!:::)(?!```)(?!,,,)(?!===)(?!---)(?!\[\-\-\-\])(?![\s]*\{)(?![\s]*\})(?![ \t]*!\[QR\])(?![\s]*true)(?![\s]*false)(?![\s]*author)(?![\s]*title)(?![\s]*css)(?![\s]*logo)(?![\s]*theme)(?![\s]*transition)(?![\s]*chalkboard)(?![\s]*python)(?![\s]*sql)(?![\s]*javascript)(?![\s]*output)(?![\s]*question)(?![\s]*freeText)(?![\s]*choice)(?![\s]*choices)(?![\s]*correct)(?![\s]*results)(?![\s]*showResultsOnDemand)(?![\s]*showJoinQrCode)(?![\s]*visualization)(?![\s]*maxLength)(?![\s]*barChart)(?![\s]*pieChart)(?![\s]*:)(?!")(?!\.)[^\r\n]+/;
+    /(?!@import[ \t]+")(?!@template(?=[ \t]*(?:\r?\n|\{)))(?!(###|##|#)[ \t]+)(?![ \t]*[\-\*\+][ \t]+)(?![ \t]*[0-9]+\.[ \t]+)(?![ \t]*\/(?:\/|\*))(?!>)(?!\!\[[^\]]+\]\()(?!:::)(?!```)(?!,,,)(?!===)(?!---)(?!\[\-\-\-\])(?![\s]*\{)(?![\s]*\})(?![ \t]*!\[QR\])(?![\s]*true)(?![\s]*false)(?![\s]*author)(?![\s]*title)(?![\s]*css)(?![\s]*logo)(?![\s]*theme)(?![ \t]*(?:footer|cover-image)[ \t]*:)(?![\s]*transition)(?![\s]*chalkboard)(?![\s]*python)(?![\s]*sql)(?![\s]*javascript)(?![\s]*output)(?![\s]*question)(?![\s]*freeText)(?![\s]*choice)(?![\s]*choices)(?![\s]*correct)(?![\s]*results)(?![\s]*showResultsOnDemand)(?![\s]*showJoinQrCode)(?![\s]*visualization)(?![\s]*maxLength)(?![\s]*barChart)(?![\s]*pieChart)(?![\s]*:)(?!")(?!\.)[^\r\n]+/;
 
 terminal STRING returns string:
     /"(?:\\.|[^"\\])*"/;

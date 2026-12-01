@@ -35,6 +35,7 @@ class SlideDeckTokenBuilder extends DefaultTokenBuilder {
                 // Include keyword tokens for metadata
                 t.name === '{' || t.name === '}' || t.name === ':' ||
                 t.name === 'author' || t.name === 'title'||
+                t.name === 'FOOTER_KEY' || t.name === 'COVER_IMAGE_KEY' || t.name === 'TEMPLATE_DEFINITION' ||
                 t.name === 'logo' || t.name === 'transition' || t.name === 'chalkboard' ||
                 t.name === 'chalkboard-theme' || t.name === 'chalkboard-boardmarker-width' ||
                 t.name === 'chalkboard-chalk-width' || t.name === 'chalkboard-chalk-effect' ||

@@ -7,6 +7,24 @@ import * as http from 'http';
  * Utility class for converting images to Base64 data URIs
  */
 export class ImageConverter {
+    public static resolveCoverImage(imagePath: string, basePath?: string): string {
+        if (/^data:/i.test(imagePath)) {
+            const prefix = /^data:image\/[a-z0-9.+-]+;base64,/i.exec(imagePath);
+            const data = prefix ? imagePath.slice(prefix[0].length) : '';
+            if (!data || data.length % 4 !== 0 || !/^[a-z0-9+/]*={0,2}$/i.test(data) ||
+                Buffer.from(data, 'base64').toString('base64') !== data) {
+                throw new Error('Cover image data URI must contain a valid base64-encoded image.');
+            }
+            return imagePath;
+        }
+        if (!imagePath.trim() || (!path.isAbsolute(imagePath) && /^[a-z][a-z0-9+.-]*:/i.test(imagePath))) {
+            throw new Error('Cover image must be a non-empty local file path or base64 image data URI.');
+        }
+        if (path.isAbsolute(imagePath)) return this.convertFileToBase64(imagePath);
+        if (!basePath) throw new Error('Save the presentation before using a relative cover image.');
+        return this.convertFileToBase64(path.resolve(basePath, imagePath));
+    }
+
     /**
      * Convert an image to Base64 data URI (async version)
      * @param imagePath URL (http/https) or file path (absolute/relative)

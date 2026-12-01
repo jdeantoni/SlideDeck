@@ -212,7 +212,7 @@ class SlidePreview implements vscode.Disposable {
             const source = this.document.getText();
             const version = this.document.version;
             const sourcePath = this.document.uri.scheme === 'file' ? this.document.uri.fsPath : undefined;
-            const result = await new CompilerService().compile(source, undefined, sourcePath, { useUrlHash: false, previewImagePositions: true });
+            const result = await new CompilerService().compile(source, undefined, sourcePath, { useUrlHash: false, previewImagePositions: true, imageLightbox: false });
             if (this.disposed || revision !== this.revision) return;
             if (result.error) {
                 this.showError(result.error);

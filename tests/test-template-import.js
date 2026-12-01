@@ -11,6 +11,9 @@ async function main() {
     const template = path.join(dir, 'header.sdml');
     const deckPath = path.join(dir, 'talk.slidedeck');
     const output = path.join(dir, 'talk.html');
+    const templateDirectory = path.join(dir, 'templates');
+    const cover = path.join(templateDirectory, 'cover.png');
+    const reusable = path.join(templateDirectory, 'reusable.sdml');
     try {
         fs.writeFileSync(template, '{\nauthor: "Template author"\ntitle: "Default title"\ntheme: "white"\ncss: ".reveal h1 { color: teal; }"\ntransition: "fade"\n}');
         const source = '@import "header.sdml"\n{\n  title: "My title"\n}\n===\n# First\n===\n::: {color: red}\nSecond\n::: end';
@@ -50,6 +53,59 @@ async function main() {
         assert.match(failed.stderr, /only a metadata header/);
         result = await compiler.compile('@import "/absolute.sdml"\n===\n# Slide', undefined, deckPath);
         assert.match(result.error, /relative to the presentation/);
+
+        fs.mkdirSync(templateDirectory);
+        fs.copyFileSync(path.resolve(__dirname, '../examples/templates/template2/assets/image_logo.png'), cover);
+        fs.writeFileSync(reusable, '@template\n{\nauthor: "Template author"\nfooter: "true"\ncover-image: "cover.png"\n}');
+        const reusableSource = '@import "templates/reusable.sdml"\n{\ntitle: "A & B"\n}\n===\n# First\n===\n# Second';
+        result = await compiler.compile(reusableSource, undefined, deckPath, { previewImagePositions: true });
+        assert.ifError(result.error);
+        assert.strictEqual(result.slideCount, 2);
+        assert.ok(result.html.includes('<footer class="sd-footer"><span class="sd-footer-title">A &amp; B</span><span class="sd-footer-author">Template author</span></footer>'));
+        const sections = [...result.html.matchAll(/<section data-slide-index="\d+">([\s\S]*?)<\/section>/g)];
+        assert.ok(sections[0][1].includes('<div class="sd-cover-layout">'));
+        assert.ok(sections[0][1].includes('class="sd-cover-image" src="data:image/png;base64,'));
+        assert.ok(sections[0][1].indexOf('<h1>First</h1>') < sections[0][1].indexOf('class="sd-cover-image"'));
+        assert.match(result.html, /\.reveal \.sd-cover-layout \{ display: flex; flex-direction: column; align-items: center;/);
+        assert.ok(!sections[1][1].includes('sd-cover-image'));
+        assert.ok(result.html.includes('data:image/png;base64,' + fs.readFileSync(cover).toString('base64')));
+        const plain = await compiler.compile('footer text\ncover-image description\n@template is mentioned');
+        assert.ifError(plain.error);
+        assert.ok(plain.html.includes('<p>footer text</p>'));
+        assert.ok(plain.html.includes('<p>cover-image description</p>'));
+        assert.ok(plain.html.includes('<p>@template is mentioned</p>'));
+        result = await compiler.compile('@import "templates/reusable.sdml"\n===\n# First', undefined, deckPath);
+        assert.match(result.error, /requires author and title/);
+        result = await compiler.compile('@template\n{\nauthor: "A"\n}\n===\n# Slide', undefined, deckPath);
+        assert.match(result.error, /only be used through @import/);
+        result = await compiler.compile('@import "templates/reusable.sdml"\n{\ntitle: "T"\nfooter: "false"\n}\n===\n# Slide', undefined, deckPath);
+        assert.ifError(result.error);
+        assert.ok(!result.html.includes('<footer class="sd-footer">'));
+        result = await compiler.compile('@import "templates/reusable.sdml"\n{\ntitle: "T"\nfooter: "invalid"\n}\n===\n# Slide', undefined, deckPath);
+        assert.match(result.error, /Footer must be/);
+        result = await compiler.compile('@import "templates/reusable.sdml"\n{\ntitle: "T"\ncover-image: "missing.png"\n}\n===\n# Slide', undefined, deckPath);
+        assert.match(result.error, /File not found/);
+        result = await compiler.compile('@import "templates/reusable.sdml"\n{\ntitle: "T"\ncover-image: ""\n}\n===\n# Slide', undefined, deckPath);
+        assert.match(result.error, /non-empty local file path/);
+        result = await compiler.compile('@import "templates/reusable.sdml"\n{\ntitle: "T"\ncover-image: "https://example.com/image.png"\n}\n===\n# Slide', undefined, deckPath);
+        assert.match(result.error, /non-empty local file path/);
+        result = await compiler.compile('@import "templates/reusable.sdml"\n{\ntitle: "T"\ncover-image: "templates/cover.png"\n}\n===\n# Slide', undefined, deckPath);
+        assert.ifError(result.error);
+        assert.ok(result.html.includes('data:image/png;base64,' + fs.readFileSync(cover).toString('base64')));
+        const dataUri = 'data:image/png;base64,' + fs.readFileSync(cover).toString('base64');
+        fs.writeFileSync(reusable, `@template\n{\nauthor: "Template author"\ncover-image: "${dataUri}"\n}`);
+        result = await compiler.compile('@import "templates/reusable.sdml"\n{\ntitle: "T"\n}\n===\n# Slide', undefined, deckPath);
+        assert.ifError(result.error);
+        assert.ok(result.html.includes(`class="sd-cover-image" src="${dataUri}"`));
+        result = await compiler.compile(`{\nauthor: "A"\ntitle: "T"\ncover-image: "${dataUri}"\n}\n===\n# Slide`);
+        assert.ifError(result.error);
+        assert.ok(result.html.includes(`src="${dataUri}"`));
+        for (const invalid of ['data:image/png;base64,', 'data:image/png;base64,abc', 'data:text/html;base64,YQ==', 'data:image/png,abc']) {
+            result = await compiler.compile(`{\nauthor: "A"\ntitle: "T"\ncover-image: "${invalid}"\n}\n===\n# Slide`);
+            assert.match(result.error, /valid base64-encoded image/);
+        }
+        result = await compiler.compile('{\nauthor: "A"\ntitle: "T"\ncover-image: "relative.png"\n}\n===\n# Slide');
+        assert.match(result.error, /Save the presentation/);
         const sample = path.resolve(__dirname, '../examples/sdml/22-template-import.slidedeck');
         result = await compiler.compile(fs.readFileSync(sample, 'utf8'), undefined, sample);
         assert.ifError(result.error);
@@ -78,7 +134,8 @@ async function main() {
         }
         console.log('Template import tests passed');
     } finally {
-        for (const file of [output, deckPath, template]) if (fs.existsSync(file)) fs.unlinkSync(file);
+        for (const file of [output, deckPath, template, cover, reusable]) if (fs.existsSync(file)) fs.unlinkSync(file);
+        if (fs.existsSync(templateDirectory)) fs.rmdirSync(templateDirectory);
         fs.rmdirSync(dir);
     }
 }

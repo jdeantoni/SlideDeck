@@ -129,7 +129,8 @@ Positioned and rotated
         <p>For this example, put <code>talk.slidedeck</code> in the repository root: the image path points to an image included in the repository. If you installed the extension without cloning the repository, replace the path with your own image or URL.</p>
         <pre data-example="image"><code># An image
 ![Logo](examples/templates/template2/assets/image_logo.png){offset: '20px 10px'}{size: '250px 100px'}</code></pre>
-        <p>Image dimensions and offsets are in slide pixels. Images are embedded during compilation. For local video, use the same syntax with a video file; the compiler copies it into an assets folder beside the HTML.</p>
+        <p>Image dimensions and offsets are in slide pixels. Images are embedded during compilation. In a standalone presentation, click a slide image or focus it and press Enter/Space to enlarge it. Use <strong>Actual size</strong> to zoom and scroll to pan; close with Escape, <strong>Close</strong>, or a click on the background. Images inside links keep their link behavior; backgrounds, header logos and drawing overlays are excluded. The lightbox is disabled in previews and does not change PDF exports.</p>
+        <p>For local video, use the same syntax with a video file; the compiler copies it into an assets folder beside the HTML.</p>
         <pre data-example="video"><code># A YouTube video
 ![Video](https://www.youtube.com/watch?v=dQw4w9WgXcQ)</code></pre>
         <p>YouTube playback requires a network connection and permission from the video provider.</p>
@@ -225,11 +226,12 @@ visualization: barChart
       <section id="templates"><h2>Themes and templates</h2>
         <h3>Share a header between presentations</h3>
         <p>Save a header-only file named <code>shared-header.slidedeck</code> beside your deck:</p>
-        <pre data-template-header data-preview-reference="features-template-import" data-preview-label="Header applied to the presentation below"><code>{
+        <pre data-template-header data-preview-reference="features-template-import" data-preview-label="Header applied to the presentation below"><code>@template
+{
   author: "Ada"
-  title: "Default title"
   theme: "white"
   css: ".reveal h1 { color: teal; }"
+  footer: "true"
 }</code></pre>
         <p>At the beginning of your presentation, import it and optionally override individual fields. These are two separate files, not a single copyable snippet:</p>
         <pre data-example="template import" data-preview-template><code>@import "shared-header.slidedeck"
@@ -238,7 +240,7 @@ visualization: barChart
 }
 ===
 # Welcome</code></pre>
-        <p>The import path is relative to the presentation. The template must contain only a metadata header with author and title; the overrides use the usual metadata order. Asset paths in metadata are relative to the presentation. Save the deck before importing; the preview reads template changes on the next deck edit or compilation. See the <a href="https://github.com/jdeantoni/SlideDeck/blob/main/examples/sdml/22-template-import.slidedeck">working example</a>.</p>
+        <p>The import path is relative to the presentation. A template contains only a metadata header; <code>@template</code> lets the deck supply a missing author or title. Overrides use the usual metadata order. <code>footer: "true"</code> shows the presentation title and author on every slide. An optional <code>cover-image: "images/cover.jpg"</code> or base64 image data URI adds a centered image below the first slide's content; place both settings after <code>css</code> and before <code>transition</code>. An inherited cover image is relative to the template, while an override and other metadata assets are relative to the deck. Save the deck before importing; the preview reads template changes on the next deck edit or compilation. See the <a href="https://github.com/jdeantoni/SlideDeck/blob/main/examples/sdml/22-template-import.slidedeck">working example</a>.</p>
         <p>Select a reveal.js theme through metadata. Starter decks for academic, business, conference, technical and minimal layouts are available in the <a href="https://github.com/jdeantoni/SlideDeck/tree/main/examples/templates">template directory</a>; copy one as the basis for a presentation.</p>
         <pre data-example="theme"><code>{
   author: "Ada"

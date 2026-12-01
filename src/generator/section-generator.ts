@@ -34,14 +34,16 @@ export class SectionGenerator {
      * @param slide The slide to generate
      * @returns Generated HTML string
      */
-    public async generateSection(slide: Slide): Promise<string> {
+    public async generateSection(slide: Slide, coverImage?: string): Promise<string> {
         const textProcessor = this.lineContentHandler.getElementGenerator().textProcessor;
         textProcessor.resetFootnotes();
         const blocks: string[] = [];
         for (const block of slide.blocks) blocks.push(await this.generateBlock(block));
         const footnotes = textProcessor.renderFootnotes();
         if (footnotes) blocks.push(footnotes);
-        const contentHTML = blocks.join('\n');
+        const contentHTML = coverImage
+            ? `            <div class="sd-cover-layout">\n                <div class="sd-cover-content">\n${blocks.join('\n')}\n                </div>\n                <img class="sd-cover-image" src="${textProcessor.escapeHtml(coverImage)}" alt="Cover illustration">\n            </div>`
+            : blocks.join('\n');
 
         // Parse transition if specified
         let transitionAttr = '';

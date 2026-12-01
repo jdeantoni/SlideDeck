@@ -129,6 +129,7 @@
   },
   "scripts": {
     "build": "tsc",
+    "package:vsix": "vsce package --out website/slidedeck.vsix",
     "website:previews": "node website/build-previews.js",
     "test": "npm run langium:generate && npm run build && node tests/run-tests.js",
     "watch": "tsc --watch",
@@ -167,11 +168,21 @@
     "@types/vscode": "^1.56.0",
     "@typescript-eslint/eslint-plugin": "^5.28.0",
     "@typescript-eslint/parser": "^5.28.0",
+    "@vscode/vsce": "^4.1.1",
     "langium-cli": "~1.0.0",
     "typescript": "^5.3.3"
   },
+  "overrides": {
+    "@mapbox/node-pre-gyp": {
+      "tar": "^7.5.24"
+    },
+    "@vscode/vsce": {
+      "minimatch": "^11.0.10"
+    },
+    "lodash": "^4.18.1"
+  },
   "engines": {
-    "node": ">=16.0.0",
+    "node": ">=18.0.0",
     "vscode": "^1.67.0"
   }
 }

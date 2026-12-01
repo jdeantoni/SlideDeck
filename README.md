@@ -62,9 +62,8 @@ live in `website/`. Open
 directory on pushes to `main` and can also be started manually. It builds the
 VS Code extension and includes `slidedeck.vsix` in the deployed site. For a
 local preview of the download link, first build the project, then run
-`npx --yes @vscode/vsce@4.1.0 package --out website/slidedeck.vsix` (Node.js
-22 is used in the workflow). To enable deployment,
-set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
+`npm run package:vsix` (VSCE packaging requires Node.js 22 or later). To enable
+deployment, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
 The expected project URL is `https://jdeantoni.github.io/SlideDeck/` once the
 workflow has run successfully. Links to the full documentation and examples
 point to this repository on GitHub.
@@ -120,10 +119,31 @@ metadata block immediately after the import overrides individual values:
 ```
 
 Paths are relative to the presentation file, not the current working
-directory. The imported file must contain only one metadata header with
-`author` and `title`, not slides or another import. Overrides follow the same
-property order as normal metadata; omitted properties retain template values.
-Asset paths in metadata remain relative to the presentation, not the header.
+directory. The imported file must contain only a metadata header, not slides
+or another import. Overrides follow the same property order as normal metadata;
+omitted properties retain template values. Existing headers require `author`
+and `title`. Alternatively, prefix a header with `@template` to leave either
+field for the importing presentation; compilation fails if either is missing
+after merging.
+
+```slidedeck
+@template
+{
+  author: "Your Name"
+  css: ".reveal h1 { color: teal; }"
+  footer: "true"
+  cover-image: "images/cover.jpg"
+}
+```
+
+`footer: "true"` adds the presentation title and a smaller author name in a
+dashed footer on every slide. `cover-image` accepts a local image path or a
+`data:image/...;base64,...` URI and centers the image below the first slide's
+content. Both settings are optional and can be overridden
+in the deck; use `footer: "false"` to disable the footer. Put them after `css`
+and before `transition`. A cover image inherited from a template is relative to
+that template; a cover-image override is relative to the presentation. Other
+metadata asset paths remain relative to the presentation.
 Save a new presentation before importing; missing or invalid templates are
 reported as errors. Template changes are read on the next compilation or deck
 edit, not watched automatically by the preview.
@@ -426,6 +446,13 @@ absolute executable path; `slidedeck.browserArguments` defaults to
 `["--new-window"]` and can be changed to suit that browser. Arguments are
 passed separately, without a shell. This action requires a local VS Code
 extension host; in remote workspaces, generate the HTML and open it locally.
+
+In standalone presentations, click a slide image (or focus it and press
+Enter/Space) to enlarge it. Select **Actual size** or click the enlarged image
+to zoom, and scroll to pan; use **Close**, Escape, or the background to
+return. Images inside links retain their link behavior. Template backgrounds,
+header logos, and drawing overlays are not slide images. The lightbox is
+disabled in previews and does not change PDF exports.
 
 With VS Code 1.97 or later, paste an image or copy an image file into a saved
 SlideDeck editor to create an image in an `img` folder beside the source and

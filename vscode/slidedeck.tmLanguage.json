@@ -37,7 +37,7 @@
           "end": "^\\s*\\}\\s*$",
           "name": "meta.metadata.slidedeck",
           "patterns": [
-            { "name": "variable.other.property.slidedeck", "match": "\\b(?:author|title|theme|logo|css|transition|chalkboard(?:-[a-z-]+)?)\\b(?=\\s*:)" },
+            { "name": "variable.other.property.slidedeck", "match": "\\b(?:author|title|theme|logo|css|footer|cover-image|transition|chalkboard(?:-[a-z-]+)?)\\b(?=\\s*:)" },
             { "name": "string.quoted.double.slidedeck", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.slidedeck", "match": "\\\\." }] },
             { "include": "#comment" }
           ]
@@ -46,7 +46,7 @@
     },
     "block": {
       "patterns": [
-        { "name": "keyword.control.directive.slidedeck", "match": "^\\s*@import\\b" },
+        { "name": "keyword.control.directive.slidedeck", "match": "^\\s*@(?:import|template)\\b" },
         { "name": "keyword.control.separator.slidedeck", "match": "^\\s*===\\s*$" },
         { "name": "keyword.control.directive.slidedeck", "match": "::: end\\b|:{3,4}(?:quiz|\\[sync-fragments(?:\\s+keep)?\\])?" },
         { "name": "keyword.control.list.slidedeck", "match": "^\\s*(?:[-+*]|\\d+\\.)\\s+" },

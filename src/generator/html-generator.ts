@@ -6,10 +6,13 @@ import { LineContentHandler } from "./line-content-handler";
 import { SectionGenerator } from "./section-generator";
 import { InteractiveElementDetector } from "./interactive-element-detector";
 import { IdeRuntimeGenerator } from "./ide-runtime";
+import { ImageConverter } from "./image-converter";
+import * as path from 'path';
 
 export interface HtmlGenerationOptions {
     useUrlHash?: boolean;
     previewImagePositions?: boolean;
+    imageLightbox?: boolean;
 }
 
 /**
@@ -69,14 +72,17 @@ export class HtmlGenerator {
 
         // Generate slides with index tracking
         const slides: string[] = [];
+        const coverImage = presentation.metadata?.coverImage !== undefined && presentation.slides?.slides.length
+            ? ImageConverter.resolveCoverImage(presentation.metadata.coverImage, sourceFilePath ? path.dirname(sourceFilePath) : undefined)
+            : undefined;
         for (const slide of presentation.slides?.slides || []) {
-            slides.push(await this.sectionGenerator.generateSection(slide));
+            slides.push(await this.sectionGenerator.generateSection(slide, slides.length === 0 ? coverImage : undefined));
             this.sectionGenerator.incrementSlideIndex();
         }
         
         const slidesHTML = slides.join("\n");
 
-        return this.templateGenerator.getHTMLTemplate(slidesHTML, options?.useUrlHash);
+        return this.templateGenerator.getHTMLTemplate(slidesHTML, options?.useUrlHash, options?.imageLightbox);
     }
 
     public getImageMappings(): Array<{ start: number; end: number; content: string }> {

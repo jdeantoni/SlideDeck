@@ -78,6 +78,9 @@ export class CompilerService {
 
             // Extract AST
             const presentation = document.parseResult.value as Presentation;
+            if (presentation.templateDefinition) {
+                throw new Error('A template definition can only be used through @import.');
+            }
             if (presentation.template) {
                 if (!sourceFilePath) throw new Error('Save the presentation before importing a template.');
                 const declaration = presentation.template.declaration;
@@ -104,21 +107,31 @@ export class CompilerService {
                     throw new Error(`Invalid template "${templateName}":\n${details}`);
                 }
                 const header = template.value;
-                if (!isPresentation(header) || !header.metadata || header.template || header.slides) {
-                    throw new Error(`Template "${templateName}" must contain only a metadata header with author and title.`);
+                if (!isPresentation(header) || (!header.metadata && !header.templateDefinition) || header.template || header.slides) {
+                    throw new Error(`Template "${templateName}" must contain only a metadata header or @template definition.`);
                 }
                 const overrides = presentation.overrides;
+                const templateMetadata = header.metadata ?? header.templateDefinition!.metadata;
+                const values = { ...templateMetadata };
                 if (overrides) {
-                    const keys = ['author', 'title', 'theme', 'logo', 'css', 'transition', 'chalkboard',
+                    const keys = ['author', 'title', 'theme', 'logo', 'css', 'footer', 'coverImage', 'transition', 'chalkboard',
                         'chalkboardTheme', 'chalkboardBoardmarkerWidth', 'chalkboardChalkWidth',
                         'chalkboardChalkEffect', 'chalkboardSrc', 'chalkboardReadonly', 'chalkboardButtons',
                         'chalkboardTransition'] as const;
                     for (const key of keys) {
                         const value = overrides[key];
-                        if (value !== undefined) header.metadata[key] = value;
+                        if (value !== undefined) values[key] = value;
                     }
                 }
-                presentation.metadata = header.metadata;
+                if (values.author === undefined || values.title === undefined) {
+                    throw new Error(`Template "${templateName}" requires author and title in the template or importing presentation.`);
+                }
+                if (templateMetadata.coverImage && overrides?.coverImage === undefined &&
+                    !/^[a-z][a-z0-9+.-]*:/i.test(templateMetadata.coverImage) &&
+                    !path.isAbsolute(templateMetadata.coverImage)) {
+                    values.coverImage = path.resolve(path.dirname(templatePath), templateMetadata.coverImage);
+                }
+                presentation.metadata = { ...values, $container: presentation, $type: 'Metadata', author: values.author, title: values.title };
             }
 
             // Generate HTML

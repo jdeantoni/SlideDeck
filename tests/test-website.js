@@ -8,7 +8,7 @@ const { CompilerService } = require('../out/services/compiler-service');
 async function main() {
     const directory = path.resolve(__dirname, '../website');
     const workflow = fs.readFileSync(path.resolve(__dirname, '../.github/workflows/pages.yml'), 'utf8');
-    assert.match(workflow, /npx --yes @vscode\/vsce@4\.1\.0 package --out website\/slidedeck\.vsix/);
+    assert.match(workflow, /npm run package:vsix/);
     assert.match(workflow, /npm run website:previews/);
     execFileSync(process.execPath, [path.join(directory, 'build-previews.js')], { cwd: path.dirname(directory) });
     for (const name of ['index.html', 'guide.html', 'features.html', 'tutorial.html']) {
@@ -127,6 +127,8 @@ async function main() {
     const templatePreview = fs.readFileSync(path.join(directory, 'previews/features-template-import.html'), 'utf8');
     assert.ok(templatePreview.includes('<title>My presentation</title>'));
     assert.ok(templatePreview.includes('.reveal h1 { color: teal; }'));
+    assert.ok(templatePreview.includes('<span class="sd-footer-title">My presentation</span>'));
+    assert.ok(!fs.readFileSync(path.join(directory, 'previews/features-image.html'), 'utf8').includes('sd-image-lightbox'));
     assert.ok(fs.existsSync(path.join(directory, 'previews/features-local-video-assets/Exemple_preview.mp4')));
     console.log('Website tests passed');
 }
