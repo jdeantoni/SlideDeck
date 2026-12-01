@@ -68,9 +68,20 @@ The expected project URL is `https://jdeantoni.github.io/SlideDeck/` once the
 workflow has run successfully. Links to the full documentation and examples
 point to this repository on GitHub.
 
+### VS Code Marketplace releases
+
+The Marketplace release workflow publishes when a pushed `vX.Y.Z` tag matches
+the version in `package.json` (for example, `v1.0.17`). To enable publishing,
+create a Visual Studio Marketplace publisher with the ID from `package.json`,
+then add an Azure DevOps token with Marketplace **Manage** permissions as the
+repository Actions secret `VSCE_PAT`. The current package version is `1.0.17`;
+if it has not been published before, push the `v1.0.17` tag for the first
+release. For later releases, bump the package version, commit the change, then
+push the matching version tag.
+
 ### Prerequisites
 
-- **Node.js** (version 16 or higher)
+- **Node.js** (version 18 or higher)
 - **npm** (comes with Node.js)
 
 ### Installation
