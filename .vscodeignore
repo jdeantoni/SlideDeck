@@ -19,5 +19,6 @@ langium-config.json
 build-and-compile.*
 GUIDE_UTILISATEUR.md
 DEV_MODE.md
+REFERENCE.md
 todo.md
 standalone-quiz-server/node_modules/**

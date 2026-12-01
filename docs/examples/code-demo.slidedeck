@@ -1,0 +1,17 @@
+{
+  author: "SlideDeck"
+  title: "Try it live"
+  theme: "white"
+}
+===
+# Try it live
+
+,,,ide javascript
+```
+const greet = name => `Hello, ${name}!`;
+console.log(greet("world"));
+```
+output: "result"
+,,,
+
+output: "result"

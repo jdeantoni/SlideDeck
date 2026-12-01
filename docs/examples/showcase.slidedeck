@@ -1,0 +1,17 @@
+{
+  author: "SlideDeck"
+  title: "Ideas in motion"
+  theme: "white"
+}
+===
+# Ideas in motion
+
+::: {color: '#6750a4'; background: '#f0eaff'; padding: '22px'; border-radius: '16px'}
+### Build slides in VS Code
+Write, preview, and arrange visually.
+::: end
+
+```javascript [highlight:line-by-line]
+const ideas = ["write", "preview", "present"];
+ideas.forEach(idea => console.log(idea));
+```
