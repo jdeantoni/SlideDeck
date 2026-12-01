@@ -4,7 +4,7 @@ A powerful Domain-Specific Language (DSL) for creating modern, interactive revea
 
 ## Project Context
 
-This project was developed as part of the **Domain Specific Language (DSL)** course at **Université Côte d'Azur** (SI5/M2 INFO, 2025-2026) under the supervision of **Julien Deantoni**.
+This project is a fork of [SlideDeckML](https://github.com/RoxaneBacon/sse-dsl-SlideDeckML), originally developed as part of the **Domain Specific Language (DSL)** course at **Université Côte d'Azur** (SI5/M2 INFO, 2025-2026) under the supervision of **Julien Deantoni**.
 
 ### Academic Objective
 
@@ -18,16 +18,16 @@ The goal was to design and implement a DSL that enables computer science student
 
 We selected **reveal.js** as our target framework and **Langium** as our DSL implementation technology, providing a robust and extensible foundation for presentation generation.
 
-## Team Members
+## Authors and credits
+
+The original SlideDeckML project was created by:
 
 - [**Roxane BACON**](https://github.com/RoxaneBacon)
 - [**Baptiste LACROIX**](https://github.com/BaptisteLacroix)
 - [**Baptiste ROYER**](https://github.com/BaptisteRoyer24)
 - [**Théo VIDAL**](https://github.com/Dalvii)
 
-**Repository**: https://github.com/jdeantoni/SlideDeck
-
-**Original project**: https://github.com/RoxaneBacon/sse-dsl-SlideDeckML
+This fork is maintained by [**Julien Deantoni**](https://github.com/jdeantoni).
 
 ## Documentation
 
@@ -56,28 +56,9 @@ We selected **reveal.js** as our target framework and **Langium** as our DSL imp
 
 ### Project website
 
-The static landing page, getting-started guide, hands-on tutorial and copyable feature examples
-live in `website/`. Open
-`website/index.html` locally to preview them. The Pages workflow deploys this
-directory on pushes to `main` and can also be started manually. It builds the
-VS Code extension and includes `slidedeck.vsix` in the deployed site. For a
-local preview of the download link, first build the project, then run
-`npm run package:vsix` (VSCE packaging requires Node.js 22 or later). To enable
-deployment, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
-The expected project URL is `https://jdeantoni.github.io/SlideDeck/` once the
-workflow has run successfully. Links to the full documentation and examples
-point to this repository on GitHub.
-
-### VS Code Marketplace releases
-
-The Marketplace release workflow publishes when a pushed `vX.Y.Z` tag matches
-the version in `package.json` (for example, `v1.0.17`). To enable publishing,
-create a Visual Studio Marketplace publisher with the ID from `package.json`,
-then add an Azure DevOps token with Marketplace **Manage** permissions as the
-repository Actions secret `VSCE_PAT`. The current package version is `1.0.17`;
-if it has not been published before, push the `v1.0.17` tag for the first
-release. For later releases, bump the package version, commit the change, then
-push the matching version tag.
+Visit the [project website](https://jdeantoni.github.io/SlideDeck/) for a
+getting-started guide, tutorial, examples, and the VS Code extension download.
+The website source is in `website/`.
 
 ### Prerequisites
 
@@ -831,7 +812,7 @@ This project was developed as an academic assignment. For questions or contribut
 
 ## License
 
-MIT License - See the project for details.
+MIT License - See [LICENSE](LICENSE) for details.
 
 ## Contact
 

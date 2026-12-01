@@ -11,6 +11,9 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,15 +26,5 @@ jobs:
           node -e 'const version = require("./package.json").version; const tag = process.env.GITHUB_REF_NAME; if (!/^v\d+\.\d+\.\d+$/.test(tag) || tag !== "v" + version) { console.error(`Tag ${tag} must match package version v${version}`); process.exit(1); }'
       - run: npm run langium:generate
       - run: npm run build
-      - name: Check Marketplace token
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: |
-          if [ -z "$VSCE_PAT" ]; then
-            echo "::error::Configure the VSCE_PAT repository Actions secret before publishing."
-            exit 1
-          fi
       - name: Publish to Visual Studio Marketplace
-        run: npm exec -- vsce publish
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npm exec -- vsce publish --oidc
