@@ -4,8 +4,53 @@ const path = require('path');
 const vm = require('vm');
 const { CompilerService } = require('../out/services/compiler-service');
 const { IdeRuntimeGenerator } = require('../out/generator/ide-runtime');
+const { createSlideDeckServices } = require('../out/language/slide-deck-module');
+const { NodeFileSystem } = require('langium/node');
+const { streamAllContents } = require('langium');
+const { URI } = require('vscode-uri');
 
 async function main() {
+    const services = createSlideDeckServices(NodeFileSystem).SlideDeck;
+    async function buildDocument(source, name) {
+        const document = services.shared.workspace.LangiumDocumentFactory.fromString(source, URI.file(`/tmp/${name}.slidedeck`));
+        await services.shared.workspace.DocumentBuilder.build([document], { validationChecks: 'all' });
+        return document;
+    }
+
+    const demoSource = fs.readFileSync(path.join(__dirname, '../examples/sdml/complete-demo.slidedeck'), 'utf8');
+    const demo = await buildDocument(demoSource, 'complete-demo');
+    assert.deepStrictEqual(demo.diagnostics || [], []);
+    const nodes = [...streamAllContents(demo.parseResult.value)];
+    const editors = nodes.filter(node => node.$type === 'Editor');
+    assert.deepStrictEqual(editors.map(editor => editor.output?.ref?.id),
+        ['python-output', 'python-output-2', 'javascript-output', 'sql-output']);
+    const questions = nodes.filter(node => node.$type === 'QuizQuestion');
+    assert.deepStrictEqual(questions.map(question => question.correctAnswers.map(answer => answer.ref?.choice)),
+        [['nlogn'], ['insertion'], ['on']]);
+    const demoResult = await new CompilerService().compile(demoSource);
+    assert.ifError(demoResult.error);
+    for (const editor of editors) {
+        assert.ok(demoResult.html.includes(`data-output-id="${editor.output.ref.id}"`));
+        assert.ok(demoResult.html.includes(`id="${editor.output.ref.id}" class="output-content"`));
+    }
+
+    const invalid = await buildDocument(
+        'output: "elsewhere"\n===\n,,,ide python\noutput: "missing",,,\n===\n' +
+        ':::quiz\n"Quiz"\nquestion: "First"\nchoice "other": "Other"\n' +
+        'question: "Second"\nchoice "here": "Here"\ncorrect: "other"\n:::\n',
+        'invalid-references'
+    );
+    assert.deepStrictEqual((invalid.diagnostics || []).map(diagnostic => diagnostic.message), [
+        "Could not resolve reference to Output named 'missing'.",
+        "Could not resolve reference to Choice named 'other'."
+    ]);
+
+    const crossSlide = await buildDocument(
+        'output: "earlier"\n===\n,,,ide python\noutput: "earlier",,,\n',
+        'cross-slide-output'
+    );
+    assert.deepStrictEqual(crossSlide.diagnostics || [], []);
+
     const example = fs.readFileSync(path.join(__dirname, '../examples/sdml/19-integrated-ide.slidedeck'), 'utf8');
     const compiler = new CompilerService();
     const result = await compiler.compile(example);
@@ -37,6 +82,11 @@ async function main() {
     assert.ok(combined.html.includes('RevealSeminar, RevealPoll'));
     assert.strictEqual((combined.html.match(/monaco-editor@0\.45\.0\/min\/vs\/loader\.js/g) || []).length, 1);
     assert.ok(combined.html.includes("require(['vs/editor/editor.main']"));
+    const monacoLoader = combined.html.indexOf('monaco-editor@0.45.0/min/vs/loader.js');
+    for (const script of ['socket.io.js', 'ResizeObserver.js', 'seminar/plugin.js', 'poll/plugin.js']) {
+        const index = combined.html.indexOf(script);
+        assert.ok(index !== -1 && index < monacoLoader, `${script} must load before Monaco's AMD loader`);
+    }
 
     const runtime = new IdeRuntimeGenerator();
     runtime.enable();

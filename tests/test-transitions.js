@@ -83,6 +83,11 @@ async function main() {
     assert.ifError(defaultResult.error);
     assert.match(defaultResult.html, /transition:\s*"slide"/);
 
+    const padded = await compiler.compile('{\nauthor: "A"\ntitle: "T"\ntransition: " slide "\n}\n===\n# Test');
+    assert.ifError(padded.error);
+    assert.ok(padded.html.includes('const defaultTransition = "slide";'));
+    assert.match(padded.html, /transition:\s*"slide"/);
+
     const example = fs.readFileSync(path.resolve(__dirname, '../examples/sdml/17-transitions.slidedeck'), 'utf8');
     const exampleResult = await compiler.compile(example);
     assert.ifError(exampleResult.error);

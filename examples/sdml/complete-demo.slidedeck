@@ -1,8 +1,8 @@
 {
     author: "SlideDeckML Team"
     title: "Complete Feature Showcase"
-    theme: "black"
-    transition: "slide"
+    theme: "white"
+    transition: "slide "
     chalkboard: "true"
     chalkboard-theme: "chalkboard"
     chalkboard-buttons: "true"
@@ -421,7 +421,7 @@ Both produce the same result!
 ===
 # Layout: Two Columns
 
-::::
+::::    
 :::
 ### Left Column
 Simple nested column syntax - no need for columns: 2!

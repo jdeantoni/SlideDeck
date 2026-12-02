@@ -92,7 +92,7 @@ export class TemplateGenerator {
             this.theme = metadata.theme.replace(/^"|"$/g, '')
         }
         this.transition = metadata.transition === undefined
-            ? 'slide' : metadata.transition.replace(/^"|"$/g, '');
+            ? 'slide' : metadata.transition.replace(/^"|"$/g, '').trim();
         
         // Chalkboard configuration
         if (metadata.chalkboard) {
@@ -363,7 +363,6 @@ ${slidesContent}
     ${this.useLatex ? '<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>' : ''}
     ${this.chalkboardEnabled ? chalkboardCDN.js : ''}
     ${this.ideRuntime.generateScriptTags()}
-    ${this.ideRuntime.generateMonacoLoaderScript()}
     ${this.hasInteractiveElements ? `
     <!-- Chart.js for visualizations -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
@@ -378,6 +377,7 @@ ${slidesContent}
     <!-- Poll plugin requires seminar plugin -->
     <script src="https://cdn.jsdelivr.net/npm/reveal.js-plugins@latest/poll/plugin.js"></script>
     ` : ''}
+    ${this.ideRuntime.generateMonacoLoaderScript()}
     <script>
         ${this.ideRuntime.generateMonacoEditorScript()}
         ${this.hasInteractiveElements ? `const originalUrl = window.location.href;

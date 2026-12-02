@@ -1,8 +1,35 @@
 import {
     createDefaultModule, createDefaultSharedModule, DefaultSharedModuleContext, inject,
-    LangiumServices, LangiumSharedServices, Module, PartialLangiumServices, DefaultTokenBuilder
+    LangiumServices, LangiumSharedServices, Module, PartialLangiumServices, DefaultTokenBuilder,
+    AstNode, CstNode, DefaultNameProvider, DefaultScopeProvider, ReferenceInfo, Scope,
+    findNodeForProperty, getDocument, streamAllContents
 } from 'langium';
 import { SlideDeckGeneratedModule, SlideDeckGeneratedSharedModule } from './generated/module';
+import { isChoice, isEditor, isOutput } from './generated/ast';
+
+class SlideDeckNameProvider extends DefaultNameProvider {
+    override getName(node: AstNode): string | undefined {
+        if (isOutput(node)) return node.id;
+        if (isChoice(node)) return node.choice;
+        return super.getName(node);
+    }
+
+    override getNameNode(node: AstNode): CstNode | undefined {
+        if (isOutput(node)) return findNodeForProperty(node.$cstNode, 'id');
+        if (isChoice(node)) return findNodeForProperty(node.$cstNode, 'choice');
+        return super.getNameNode(node);
+    }
+}
+
+class SlideDeckScopeProvider extends DefaultScopeProvider {
+    override getScope(context: ReferenceInfo): Scope {
+        if (isEditor(context.container) && context.property === 'output') {
+            const root = getDocument(context.container).parseResult.value;
+            return this.createScopeForNodes(streamAllContents(root).filter(isOutput));
+        }
+        return super.getScope(context);
+    }
+}
 
 /**
  * Custom TokenBuilder that prioritizes specific terminals
@@ -73,6 +100,10 @@ export const SlideDeckModule: Module<
     validation: {},
     parser: {
         TokenBuilder: () => new SlideDeckTokenBuilder(),
+    },
+    references: {
+        NameProvider: () => new SlideDeckNameProvider(),
+        ScopeProvider: services => new SlideDeckScopeProvider(services),
     },
 };
 

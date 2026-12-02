@@ -904,6 +904,10 @@ output : "python-output",,,
 output : "python-output"
 ````
 
+L'identifiant de sortie relie l'éditeur à un élément `output` du même
+document, y compris lorsqu'ils sont dans des blocs de style différents.
+Utilisez un identifiant distinct pour chaque fenêtre de sortie.
+
 ### Langages supportés
 
 Python, JavaScript et SQL
@@ -964,6 +968,9 @@ visualization : pieChart
 showResultsOnDemand : false
 :::
 ```
+
+Chaque identifiant indiqué après `correct` doit correspondre à un `choice`
+de la même question.
 
 ### Propriétés principales
 
