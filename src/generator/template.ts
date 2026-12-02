@@ -405,6 +405,18 @@ ${slidesContent}
             document.dispatchEvent(new Event('sd-annotations-changed'));
         }
         window.sdUpdateAnnotationLayers = updateAnnotationLayers;
+        function updateFootnotes() {
+            document.querySelectorAll('.reveal .slide-footnotes li').forEach(item => {
+                const index = Array.prototype.indexOf.call(item.parentElement.children, item);
+                const marker = item.closest('section').querySelectorAll('.footnote-marker')[index];
+                const fragment = marker && marker.closest('.fragment');
+                item.style.visibility = fragment && !fragment.classList.contains('visible') ? 'hidden' : '';
+            });
+        }
+        Reveal.on('ready', updateFootnotes);
+        Reveal.on('slidechanged', updateFootnotes);
+        Reveal.on('fragmentshown', updateFootnotes);
+        Reveal.on('fragmenthidden', updateFootnotes);
         Reveal.on('ready', updateAnnotationLayers);
         Reveal.on('slidechanged', updateAnnotationLayers);
         Reveal.on('fragmentshown', updateAnnotationLayers);

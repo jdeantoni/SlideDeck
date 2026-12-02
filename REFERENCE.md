@@ -228,8 +228,8 @@ This is [EDT]{footnote: 'Explanation of EDT'}.
 ```
 
 Footnotes are numbered in reading order, restarting on each slide. They appear
-after the slide content and take up slide space; fragment footnotes are visible
-even before their fragment is revealed. `note` and `footnote` can be combined.
+after the slide content and take up slide space; a footnote inside a fragment
+appears together with that fragment (its space stays reserved). `note` and `footnote` can be combined.
 
 Style an individual footnote using a quoted text inside a styled span:
 
