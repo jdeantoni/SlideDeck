@@ -2,7 +2,7 @@
   "name": "slidedeck",
   "displayName": "SlideDeck",
   "publisher": "slidedeck",
-  "version": "1.0.21",
+  "version": "1.1.0",
   "description": "A DSL for creating reveal.js slides from extended markdown",
   "repository": {
     "type": "git",
@@ -21,6 +21,11 @@
     "onCommand:slidedeck.exportCardStyles"
   ],
   "contributes": {
+    "chatSkills": [
+      {
+        "path": "./skills/slidedeck/SKILL.md"
+      }
+    ],
     "languages": [
       {
         "id": "slidedeck",

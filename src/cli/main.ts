@@ -12,7 +12,7 @@ const program = new Command();
 program
     .name('slidedeck')
     .description('Compile SlideDeck files to reveal.js HTML presentations')
-    .version('1.0.16');
+    .version('1.1.0');
 
 program
     .command('compile')

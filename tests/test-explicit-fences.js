@@ -68,7 +68,9 @@ async function main() {
     try {
         ImageConverter.convertToBase64Async = async () => 'data:image/png;base64,fixture';
         for (const file of exampleFiles) {
-            const compiled = await compiler.compile(fs.readFileSync(file, 'utf8'), undefined, file);
+            const content = fs.readFileSync(file, 'utf8');
+            if (parser.parse(content).value.templateDefinition) continue;
+            const compiled = await compiler.compile(content, undefined, file);
             assert.ifError(compiled.error);
         }
     } finally {

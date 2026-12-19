@@ -103,6 +103,11 @@ Type `sdml-` to explore the snippets, or follow the
 [hands-on tutorial](https://jdeantoni.github.io/SlideDeck/tutorial.html) to
 add an image, arrange it, animate your ideas and draw on a slide.
 
+The extension also contributes a `slidedeck` agent skill with syntax guidance,
+examples, and validation steps. In supported VS Code agent sessions, it can be
+selected automatically for SlideDeck tasks or invoked as `/slidedeck`. Skill
+availability depends on the VS Code version and agent harness.
+
 ## Good to know
 
 - The extension supports VS Code 1.67 or later; image pasting requires
