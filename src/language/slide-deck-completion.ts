@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { DefaultCompletionProvider, LangiumDocument, LangiumServices } from 'langium';
-import { getCSSLanguageService } from 'vscode-css-languageservice';
+import { getCSSLanguageService, newCSSDataProvider } from 'vscode-css-languageservice';
 import { CompletionItem, CompletionItemKind, CompletionList, CompletionParams, InsertTextFormat, TextEdit } from 'vscode-languageserver';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 
@@ -20,7 +20,20 @@ const metadataKeys = [
     'chalkboard-chalk-effect', 'chalkboard-src', 'chalkboard-readonly', 'chalkboard-buttons',
     'chalkboard-transition'
 ];
-const css = getCSSLanguageService();
+const css = getCSSLanguageService({
+    customDataProviders: [newCSSDataProvider({
+        version: 1.1,
+        properties: [
+            { name: '--sd-card-padding', description: 'Inner spacing of built-in cards.', restrictions: ['length', 'percentage'] },
+            { name: '--sd-card-radius', description: 'Corner radius of built-in cards.', restrictions: ['length', 'percentage'] },
+            { name: '--sd-card-color', description: 'Text color of built-in cards.', restrictions: ['color'] },
+            { name: '--sd-card-background', description: 'Background of built-in cards.', restrictions: ['color', 'image'] },
+            { name: '--sd-card-shadow', description: 'Shadow of built-in cards; outline cards have no shadow.' },
+            { name: '--sd-card-accent', description: 'Border color of accent, outline, and light-paper cards.', restrictions: ['color'] },
+            { name: '--sd-card-status-accent', description: 'Border color of info, success, warning, and failure cards.', restrictions: ['color'] }
+        ]
+    })]
+});
 const transitions = ['none', 'fade', 'slide', 'convex', 'concave', 'zoom'];
 const fragmentAnimations = ['fade-in', 'fade-out', 'fade-up', 'fade-down', 'fade-left', 'fade-right',
     'fade-in-then-out', 'fade-in-then-semi-out', 'grow', 'shrink', 'highlight-red', 'highlight-green', 'highlight-blue'];
@@ -129,6 +142,20 @@ export class SlideDeckCompletionProvider extends DefaultCompletionProvider {
             const end = Math.min(endBrace < 0 ? text.length : endBrace, lineEnd < 0 ? text.length : lineEnd);
             if (offset <= end) {
                 const current = text.slice(styleStart, offset).split(/[;,]/).pop() || '';
+                if (block && /^\s*(?:\.[\w-]+\s+)*\.[\w-]*$/.test(current)) {
+                    const prefix = current.match(/\.[\w-]*$/)![0];
+                    const suffix = text.slice(offset, end).match(/^[\w-]*/)?.[0].length || 0;
+                    const items = ['sd-card', 'sd-card--simple', 'sd-card--accent', 'sd-card--outline', 'sd-card--glass',
+                        'sd-card--light-paper', 'sd-card--light-pastel', 'sd-card--dark-aurora', 'sd-card--dark-glass',
+                        'sd-card--info', 'sd-card--success', 'sd-card--warning', 'sd-card--failure', 'sd-card--no-hover']
+                        .map(name => ({
+                            label: `.${name}`, kind: CompletionItemKind.Class,
+                            textEdit: TextEdit.replace({
+                                start: doc.positionAt(offset - prefix.length), end: doc.positionAt(offset + suffix)
+                            }, `.${name}`)
+                        }));
+                    return CompletionList.create(items, false);
+                }
                 const animationValue = /^\s*animate\s*:\s*['"]([^'"]*)$/.exec(current);
                 if (block && animationValue) return valueCompletions(doc, offset, animationValue[1], fragmentAnimations);
                 if (/^\s*(?:animate|index|data-id|note|footnote)\s*:/.test(current)) {

@@ -4,6 +4,7 @@ const { TextDocument } = require('vscode-languageserver-textdocument');
 const { createSlideDeckServices } = require('../out/language/slide-deck-module');
 const { spawn } = require('child_process');
 const { createMessageConnection, StreamMessageReader, StreamMessageWriter } = require('vscode-jsonrpc/node');
+const fs = require('fs');
 const path = require('path');
 
 const services = createSlideDeckServices(NodeFileSystem).SlideDeck;
@@ -60,6 +61,14 @@ async function checkLanguageServer() {
             textDocument: { uri }, position: { line: 1, character: 14 }
         }), failure]);
         assert.ok(result.items.some(candidate => candidate.label === 'red'), errors || 'No CSS value from language server');
+        const cssText = '@template\n{\n css: ".reveal .sd-card { --sd-card-ac }"\n}';
+        connection.sendNotification('textDocument/didChange', {
+            textDocument: { uri, version: 2 }, contentChanges: [{ text: cssText }]
+        });
+        const cssResult = await Promise.race([connection.sendRequest('textDocument/completion', {
+            textDocument: { uri }, position: { line: 2, character: cssText.split('\n')[2].indexOf(' }') }
+        }), failure]);
+        assert.ok(cssResult.items.some(candidate => candidate.label === '--sd-card-accent'), errors || 'No card variable from language server');
         await Promise.race([connection.sendRequest('shutdown'), failure]);
         connection.sendNotification('exit');
     } finally {
@@ -88,6 +97,16 @@ async function main() {
     result = await complete('===\n::: {back|}');
     assert.match(apply(result, 'background-color'), /background-color: \$0;/);
     item(result, 'data-id');
+    result = await complete('===\n::: {.sd-card .sd-card--a|}');
+    assert.strictEqual(apply(result, '.sd-card--accent'), '===\n::: {.sd-card .sd-card--accent}');
+    result = await complete('===\n::: {.sd-card .sd-card--dark-|}');
+    assert.strictEqual(apply(result, '.sd-card--dark-aurora'), '===\n::: {.sd-card .sd-card--dark-aurora}');
+    item(result, '.sd-card--dark-glass');
+    result = await complete('===\n::: {.sd-card .sd-card--|}');
+    for (const name of ['info', 'success', 'warning', 'failure', 'no-hover']) item(result, `.sd-card--${name}`);
+    assert.strictEqual(apply(result, '.sd-card--warning'), '===\n::: {.sd-card .sd-card--warning}');
+    result = await complete("===\n::: {color: '.sd-|'}");
+    assert.ok(!result.items.some(candidate => candidate.label === '.sd-card'));
     result = await complete("===\n::: {color: 're|'}");
     assert.strictEqual(apply(result, 'red'), "===\n::: {color: 'red'}");
     result = await complete("===\n::: {color: 're|");
@@ -103,12 +122,25 @@ async function main() {
     assert.strictEqual(apply(result, 'fade'), '===\n{transition: "fade"}');
     result = await complete('{\n author: "A"\n title: "B"\n css: "h1 { col| }"\n}');
     item(result, 'color');
+    result = await complete('@template\n{\n css: ".reveal .sd-card { --sd-card-ac|cent: teal; }"\n}');
+    assert.strictEqual(apply(result, '--sd-card-accent'), '@template\n{\n css: ".reveal .sd-card { --sd-card-accent: teal; }"\n}');
+    assert.match(item(result, '--sd-card-accent').documentation.value, /Border color/);
+    result = await complete('{\n author: "A"\n title: "B"\n css: ".reveal .sd-card { --sd-c| }"\n}');
+    const supportedVariables = [...new Set(fs.readFileSync(path.join(__dirname, '../assets/cards.css'), 'utf8')
+        .match(/--sd-card-[\w-]+/g))];
+    for (const variable of supportedVariables) item(result, variable);
+    assert.match(apply(result, '--sd-card-radius'), /--sd-card-radius: \$0;/);
+    result = await complete('{\n author: "A"\n title: "B"\n css: ".reveal .sd-card { --sd-card-accent: co| }"\n}');
+    assert.strictEqual(apply(result, 'coral'), '{\n author: "A"\n title: "B"\n css: ".reveal .sd-card { --sd-card-accent: coral }"\n}');
+    result = await complete('{\n author: "A"\n title: "B"\n css: ".reveal .sd-card { color: re| }"\n}');
+    assert.ok(!result.items.some(candidate => candidate.label === '--sd-card-radius' && candidate.textEdit.newText.includes(':')));
     result = await complete("===\n::: {data-id: 'ca|'}");
     assert.strictEqual(result.items.length, 0);
 
     result = await complete('===\nsdml-|');
     item(result, 'sdml-auto-animate');
     item(result, 'sdml-slide');
+    item(result, 'sdml-card');
     result = await complete('===\n{auto-|imate}');
     assert.strictEqual(apply(result, '{auto-animate}'), '===\n{auto-animate}');
     result = await complete('===\n# Title\nsdml-|');

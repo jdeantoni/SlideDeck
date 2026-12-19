@@ -1,0 +1,5 @@
+@template
+{
+    theme: "white"
+    css: ".reveal .sd-card { --sd-card-radius: 25px; --sd-card-accent: teal; }"
+}

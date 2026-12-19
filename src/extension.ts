@@ -9,6 +9,7 @@ import { exportPdf } from './vscode/export-pdf';
 import { registerImagePaste } from './vscode/image-paste';
 import { startPresentation } from './vscode/start';
 import { registerFenceHighlighting } from './vscode/fence-highlighting';
+import { exportCardStyles } from './vscode/export-card-styles';
 
 let client: LanguageClient;
 
@@ -22,6 +23,7 @@ export function activate(context: vscode.ExtensionContext): void {
     context.subscriptions.push(vscode.commands.registerCommand('slidedeck.compileHtml', compileHtml));
     context.subscriptions.push(vscode.commands.registerCommand('slidedeck.exportPdf', exportPdf));
     context.subscriptions.push(vscode.commands.registerCommand('slidedeck.startPresentation', startPresentation));
+    context.subscriptions.push(vscode.commands.registerCommand('slidedeck.exportCardStyles', exportCardStyles));
     const imagePaste = registerImagePaste();
     if (imagePaste) context.subscriptions.push(imagePaste);
 }

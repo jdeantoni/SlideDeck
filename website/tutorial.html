@@ -17,7 +17,7 @@
   </header>
   <main class="guide-layout wrap">
     <aside class="guide-sidebar"><p class="eyebrow">YOUR PRESENTATION</p><nav aria-label="Tutorial steps">
-      <a href="#start">1. First slide</a><a href="#preview">2. Live preview</a><a href="#image">3. Add an image</a><a href="#layout">4. Move and resize</a><a href="#style">5. Add style</a><a href="#fragments">6. Reveal ideas</a><a href="#draw">7. Draw</a><a href="#present">8. Present</a>
+      <a href="#start">1. First slide</a><a href="#preview">2. Live preview</a><a href="#image">3. Add an image</a><a href="#layout">4. Move and resize</a><a href="#style">5. Add style</a><a href="#cards">Custom cards</a><a href="#fragments">6. Reveal ideas</a><a href="#draw">7. Draw</a><a href="#present">8. Present</a>
     </nav></aside>
     <article class="guide reference">
       <p class="eyebrow">HANDS-ON / VS CODE</p>
@@ -56,6 +56,30 @@ A picture helps tell the story.</code></pre>
 A picture helps tell the story.
 ::: end</code></pre>
         <p>The block gives the text a colored frame and a width. You can also use <strong>Edit layout</strong> to drag a styled block. A block's width changes its container, not necessarily the image inside it; use the image resize handle for the picture itself.</p>
+      </section>
+      <section id="cards"><span class="step">OPTIONAL / CARDS</span><h2>Share and customize card styles</h2>
+        <p>Try this in two separate files beside your presentation. First, save a template named <code>shared-header.slidedeck</code>:</p>
+        <pre data-template-header><code>@template
+{
+  theme: "white"
+  css: ".reveal .sd-card { --sd-card-radius: 25px; --sd-card-accent: teal; }"
+}</code></pre>
+        <p>Then save this as <code>cards.slidedeck</code> in the same folder and open its preview:</p>
+        <pre data-example="custom cards" data-preview-template><code>@import "shared-header.slidedeck"
+{
+  author: "Your Name"
+  title: "Custom cards"
+  css: ".reveal .sd-card { --sd-card-accent: coral; }"
+}
+===
+# A shared design
+::: {.sd-card .sd-card--accent}
+### A personal accent
+Rounded by the template, colored by this presentation.
+::: end</code></pre>
+        <p>The template sets both the corner radius and accent color. The presentation's CSS is added after the template's CSS, so the card keeps its rounded corners but has a coral accent instead of teal. Normal CSS specificity still applies. Remove the presentation's <code>css</code> line to see the template's teal accent.</p>
+        <p>In a metadata CSS rule, type <code>--sd-card-</code> and use VS Code completion to discover the available variables and their descriptions. They control padding, radius, text color, background, shadow and accent. Try <code>.sd-card--info</code>, <code>.sd-card--success</code>, <code>.sd-card--warning</code> or <code>.sd-card--failure</code> for light status cards. Cards have a subtle hover shadow; add <code>.sd-card--no-hover</code> to turn it off. Reduced-motion preferences are respected.</p>
+        <p>The import path is relative to the presentation. Save both files; after changing the template, edit the presentation or compile it again to refresh the preview. For more card variants, see the <a href="https://github.com/jdeantoni/SlideDeck/blob/main/examples/sdml/24-cards.slidedeck">working card example</a>.</p>
       </section>
       <section id="fragments"><span class="step">06 / ANIMATE</span><h2>Reveal ideas one by one</h2>
         <p>Append this third slide at the end of your file. Each <code>::: {animate: "fade-in"}</code> block becomes a fragment:</p>

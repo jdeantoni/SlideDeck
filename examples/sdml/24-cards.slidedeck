@@ -1,0 +1,91 @@
+@import "../templates/card-theme.slidedeck"
+{
+    author: "SlideDeck Team"
+    title: "Built-in cards"
+    css: ".reveal .sd-card { --sd-card-accent: coral;}"
+}
+===
+# Light: warm paper
+::: {.sd-card .sd-card--light-paper}
+### A brighter starting point
+Warm paper tones and a coral edge make a key message feel inviting.
+::: end
+===
+# Light: pastel
+::: {.sd-card .sd-card--light-pastel}
+### Ideas in focus
+Soft blue and lavender bring subtle color without distracting from your story.
+::: end
+===
+# Dark: aurora
+::: {.sd-card .sd-card--dark-aurora}
+### A little atmosphere
+Layered midnight tones give an important idea room to shine.
+::: end
+===
+# Dark: glass
+::: {.sd-card .sd-card--dark-glass}
+### A clear perspective
+A translucent-inspired surface adds depth while keeping text legible.
+::: end
+===
+# Simple card
+::: {.sd-card}
+### A clear idea
+Use the base card for content that deserves emphasis.
+::: end
+===
+# Accent card
+::: {.sd-card .sd-card--accent}
+### Shared shape, personal color
+The template gives cards rounded corners and a teal accent.
+This presentation overrides the accent with coral.
+::: end
+===
+# Outline card
+::: {.sd-card .sd-card--outline}
+### A lighter touch
+An outline gives the card structure without a shadow.
+::: end
+===
+# Glass card
+::: {.sd-card .sd-card--glass}
+### A translucent surface
+This card works well over a colored background or image.
+::: end
+===
+# Status: info
+::: {.sd-card .sd-card--info}
+### Information
+Hover for a subtle shadow. Add `.sd-card--no-hover` to disable it.
+::: end
+===
+# Status: success
+::: {.sd-card .sd-card--success}
+### Success
+Everything is ready for the next step.
+::: end
+===
+# Status: warning
+::: {.sd-card .sd-card--warning .sd-card--no-hover}
+### Warning
+This card has no hover effect.
+::: end
+===
+# Status: failure
+::: {.sd-card .sd-card--failure}
+### Failure
+The operation could not be completed.
+::: end
+===
+{auto-animate}
+::: {.sd-card .sd-card--accent; data-id: 'idea'; width: '350px'}
+### An idea grows
+Duplicate this slide and adjust the card to animate it.
+::: end
+===
+{auto-animate}
+::: {.sd-card .sd-card--accent; data-id: 'idea'; width: '750px'}
+### An idea grows
+Duplicate this slide and adjust the card to animate it.
+::: end

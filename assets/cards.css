@@ -1,0 +1,94 @@
+.reveal .sd-card {
+    box-sizing: border-box;
+    padding: var(--sd-card-padding, 1em);
+    border-radius: var(--sd-card-radius, 25px);
+    color: var(--sd-card-color, var(--r-main-color, #222));
+    background: var(--sd-card-background, var(--r-background-color, #fff));
+    box-shadow: var(--sd-card-shadow, 0 0.2em 0.8em rgba(0, 0, 0, 0.18));
+}
+
+.reveal .sd-card--accent {
+    border-inline-start: 0.25em solid var(--sd-card-accent, var(--r-link-color, #2563eb));
+}
+
+.reveal .sd-card--outline {
+    border: 0.07em solid var(--sd-card-accent, var(--r-link-color, #2563eb));
+    box-shadow: none;
+}
+
+.reveal .sd-card--glass {
+    background: var(--sd-card-background, rgba(127, 127, 127, 0.18));
+    border: 0.05em solid rgba(127, 127, 127, 0.4);
+    backdrop-filter: blur(12px);
+}
+
+.reveal .sd-card--light-paper {
+    color: var(--sd-card-color, #273449);
+    background: var(--sd-card-background, linear-gradient(135deg, #fffdf9, #fff3e8));
+    border: 1px solid #f1dfd0;
+    border-top: 0.22em solid var(--sd-card-accent, #da7158);
+    box-shadow: var(--sd-card-shadow, 0 0.35em 1em rgba(110, 67, 45, 0.16));
+}
+
+.reveal .sd-card--light-pastel {
+    color: var(--sd-card-color, #24325c);
+    background: var(--sd-card-background, linear-gradient(125deg, #edf5ff 0%, #f5efff 65%, #fff3f8 100%));
+    border: 1px solid #d5d9f3;
+    box-shadow: var(--sd-card-shadow, 0 0.4em 1em rgba(70, 81, 145, 0.17), inset 0 1px rgba(255, 255, 255, 0.9));
+}
+
+.reveal .sd-card--dark-aurora {
+    color: var(--sd-card-color, #f3f5ff);
+    background: var(--sd-card-background, radial-gradient(ellipse at 90% 0%, #364b83, transparent 65%), linear-gradient(130deg, #171d3a, #242044));
+    border: 1px solid #566899;
+    box-shadow: var(--sd-card-shadow, 0 0.4em 1.1em rgba(5, 10, 30, 0.36), inset 0 1px rgba(255, 255, 255, 0.12));
+}
+
+.reveal .sd-card--dark-glass {
+    color: var(--sd-card-color, #f5f7ff);
+    background: var(--sd-card-background, linear-gradient(135deg, rgba(52, 70, 105, 0.94), rgba(22, 30, 52, 0.96)));
+    border: 1px solid rgba(180, 203, 242, 0.45);
+    box-shadow: var(--sd-card-shadow, 0 0.4em 1.1em rgba(5, 10, 30, 0.35), inset 0 1px rgba(255, 255, 255, 0.2));
+    backdrop-filter: blur(12px);
+}
+
+.reveal :is(.sd-card--info, .sd-card--success, .sd-card--warning, .sd-card--failure) {
+    border-inline-start: 0.25em solid var(--sd-card-status-accent, #2563eb);
+}
+
+.reveal .sd-card--info {
+    color: var(--sd-card-color, #17365e);
+    background: var(--sd-card-background, #eaf3ff);
+}
+
+.reveal .sd-card--success {
+    color: var(--sd-card-color, #16513b);
+    background: var(--sd-card-background, #e6f7ed);
+    border-inline-start-color: var(--sd-card-status-accent, #188653);
+}
+
+.reveal .sd-card--warning {
+    color: var(--sd-card-color, #634414);
+    background: var(--sd-card-background, #fff5dc);
+    border-inline-start-color: var(--sd-card-status-accent, #bc790d);
+}
+
+.reveal .sd-card--failure {
+    color: var(--sd-card-color, #70292c);
+    background: var(--sd-card-background, #fff0ef);
+    border-inline-start-color: var(--sd-card-status-accent, #c34444);
+}
+
+.reveal :is(.sd-card--light-paper, .sd-card--light-pastel, .sd-card--dark-aurora, .sd-card--dark-glass, .sd-card--info, .sd-card--success, .sd-card--warning, .sd-card--failure) :is(h1, h2, h3, h4, h5, h6) {
+    color: inherit;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .reveal .sd-card:not(.sd-card--no-hover) {
+        transition: box-shadow 180ms ease;
+    }
+
+    .reveal .sd-card:not(.sd-card--no-hover):hover {
+        box-shadow: 0 0.4em 1em rgba(0, 0, 0, 0.24);
+    }
+}

@@ -4,6 +4,7 @@ import { IdeRuntimeGenerator } from './ide-runtime';
 import { PollGenerator } from './poll-generator';
 import { TextProcessor } from './element-generator';
 import { imageLightboxMarkup, imageLightboxScript, imageLightboxStyles } from './image-lightbox';
+import { cardStyles } from './card-styles';
 import * as path from 'path';
 
 export class TemplateGenerator {
@@ -249,6 +250,7 @@ export class TemplateGenerator {
         ` : ''}
         ${this.hasInteractiveElements ? this.pollGenerator.getPollCSS() : ''}
 
+        ${cardStyles}
         ${this.css}
 
         /* Default Reveal.js overrides */

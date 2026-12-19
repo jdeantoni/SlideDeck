@@ -216,8 +216,8 @@ class SlideDeckApp {
                                 },
                                 { 
                                     label: 'css', 
-                                    detail: 'Custom CSS file path (optional)', 
-                                    documentation: 'Path to custom CSS file for styling\n\nExample: css: "styles/custom.css"',
+                                    detail: 'Custom CSS or local CSS file (optional)',
+                                    documentation: 'Inline CSS or a local CSS file\n\nExample: css: "@file:styles/custom.css"',
                                     insertText: 'css: "$1"',
                                     kind: monaco.languages.CompletionItemKind.Property,
                                     sortText: '05'
@@ -556,7 +556,7 @@ class SlideDeckApp {
                                 'title': 'The title of the presentation',
                                 'theme': 'The theme name (e.g., "dark", "light")',
                                 'logo': 'Path to the logo image file',
-                                'css': 'Path to custom CSS file',
+                                'css': 'Inline CSS or a local file prefixed with @file:',
                                 'chalkboard': 'Enable chalkboard plugin ("true"/"false")'
                             };
                             hoverContent = {

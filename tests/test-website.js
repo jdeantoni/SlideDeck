@@ -128,6 +128,12 @@ async function main() {
     assert.ok(templatePreview.includes('<title>My presentation</title>'));
     assert.ok(templatePreview.includes('.reveal h1 { color: teal; }'));
     assert.ok(templatePreview.includes('<span class="sd-footer-title">My presentation</span>'));
+    const cardsPreview = fs.readFileSync(path.join(directory, 'previews/tutorial-custom-cards.html'), 'utf8');
+    const templateCardCss = '.reveal .sd-card { --sd-card-radius: 25px; --sd-card-accent: teal; }';
+    const deckCardCss = '.reveal .sd-card { --sd-card-accent: coral; }';
+    assert.ok(cardsPreview.includes(templateCardCss));
+    assert.ok(cardsPreview.indexOf(templateCardCss) < cardsPreview.indexOf(deckCardCss));
+    assert.ok(cardsPreview.includes('class="sd-card sd-card--accent"'));
     assert.ok(!fs.readFileSync(path.join(directory, 'previews/features-image.html'), 'utf8').includes('sd-image-lightbox'));
     assert.ok(fs.existsSync(path.join(directory, 'previews/features-local-video-assets/Exemple_preview.mp4')));
     console.log('Website tests passed');

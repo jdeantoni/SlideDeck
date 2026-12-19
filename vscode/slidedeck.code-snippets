@@ -10,6 +10,7 @@
   "Metadata theme": { "prefix": "sdml-theme", "body": "theme: \"${1:white}\"", "description": "Reveal.js theme (after title)" },
   "Metadata transition": { "prefix": "sdml-default-transition", "body": "transition: \"${1|none,fade,slide,convex,concave,zoom|}\"", "description": "Presentation transition (after theme, logo and CSS)" },
   "Styled block": { "prefix": "sdml-style", "body": ["::: {${1:color: 'red'}}", "${2:Content}", "::: end", "$0"], "description": "Block with CSS properties or classes" },
+  "Card": { "prefix": "sdml-card", "body": ["::: {.sd-card .${1|sd-card--light-paper,sd-card--light-pastel,sd-card--dark-aurora,sd-card--dark-glass,sd-card--accent,sd-card--outline,sd-card--glass,sd-card--simple|}}", "### ${2:Title}", "${3:Content}", "::: end", "$0"], "description": "Card with built-in styling" },
   "Animated fragment": { "prefix": "sdml-fragment", "body": ["::: {animate: \"${1:fade-in}\"}", "${2:Content}", "::: end", "$0"], "description": "Reveal content as an animated fragment" },
   "Slide transition": { "prefix": "sdml-transition", "body": "{transition: \"${1|none,fade,slide,convex,concave,zoom|}\"}", "description": "Override the transition at the beginning of a slide" },
   "Auto-Animate": { "prefix": "sdml-auto-animate", "body": "{auto-animate}", "description": "Enable Auto-Animate at the beginning of a slide" },
