@@ -6,6 +6,8 @@ import { getImageOffset, withImageOffset, withImageSize } from '../generator/ima
 import { getBlockOffset, withBlockOffset, withAnnotationScale } from '../generator/block-position';
 import { annotationSvg, validateAnnotations } from './annotation';
 import { duplicateSlide } from './duplicate-slide';
+import { parseDrawing, serializeDrawing, validateDrawing } from '../generator/drawing';
+import { drawingEditorMarkup, drawingEditorScript } from './drawing-editor';
 
 export class PreviewManager implements vscode.Disposable {
     private readonly panels = new Map<string, SlidePreview>();
@@ -51,6 +53,7 @@ class SlidePreview implements vscode.Disposable {
     private displayedRevision: number | undefined;
     private imageMappings = new Map<number, { start: number; end: number; content: string }>();
     private blockMappings = new Map<number, { start: number; end: number; content: string; style?: string }>();
+    private drawingMappings = new Map<number, { start: number; end: number; content: string }>();
     private layoutMode = false;
     private pendingSlide: number | undefined;
     private savingAnnotations = false;
@@ -112,10 +115,75 @@ class SlidePreview implements vscode.Disposable {
                     void this.saveAnnotations(message);
                 } else if (message && message.type === 'duplicateSlide') {
                     void this.duplicateSlide(message);
+                } else if (message && message.type === 'openDrawing') {
+                    this.openDrawing(message);
+                } else if (message && message.type === 'saveDrawing') {
+                    void this.saveDrawing(message);
                 }
             })
         );
         this.schedule();
+    }
+
+    private openDrawing(message: { revision: unknown; id: unknown; slide: unknown }): void {
+        if (message.revision !== this.displayedRevision || this.document.version !== this.compiledVersion) {
+            void vscode.window.showWarningMessage('The preview is out of date. Wait for it to update before editing a drawing.');
+            return;
+        }
+        if (typeof message.slide !== 'number' || !Number.isInteger(message.slide) ||
+            message.slide < 0 || message.slide >= this.slideEndOffsets.length) {
+            void vscode.window.showWarningMessage('Cannot open a drawing on an invalid slide.');
+            return;
+        }
+        const mapping = typeof message.id === 'number' ? this.drawingMappings.get(message.id) : undefined;
+        if (message.id !== null && !mapping) {
+            void vscode.window.showWarningMessage('Cannot locate the drawing in the current source.');
+            return;
+        }
+        const drawing = mapping ? parseDrawing(mapping.content) : { width: 600, height: 300, alt: 'Drawing', shapes: [] };
+        void this.panel.webview.postMessage({ type: 'drawingOpened', drawing, id: message.id, slide: message.slide, version: this.compiledVersion });
+    }
+
+    private async saveDrawing(message: { revision: unknown; version: unknown; id: unknown; slide: unknown; drawing: unknown }): Promise<void> {
+        const fail = (text: string): void => {
+            void vscode.window.showWarningMessage(text);
+            void this.panel.webview.postMessage({ type: 'drawingSaveFailed' });
+        };
+        if (message.revision !== this.displayedRevision || message.version !== this.document.version ||
+            this.document.version !== this.compiledVersion) {
+            fail('The source changed while editing the drawing. Copy your changes or cancel and reopen it.');
+            return;
+        }
+        if (typeof message.slide !== 'number' || !Number.isInteger(message.slide) ||
+            message.slide < 0 || message.slide >= this.slideEndOffsets.length || !validateDrawing(message.drawing)) {
+            fail('Cannot save invalid drawing data.');
+            return;
+        }
+        const mapping = typeof message.id === 'number' ? this.drawingMappings.get(message.id) : undefined;
+        if (message.id !== null && (!mapping || this.document.getText().slice(mapping.start, mapping.end) !== mapping.content)) {
+            fail('The drawing source has changed.');
+            return;
+        }
+        try {
+            const newline = this.document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
+            const text = serializeDrawing(message.drawing, newline);
+            const edit = new vscode.WorkspaceEdit();
+            if (mapping) {
+                edit.replace(this.document.uri, new vscode.Range(this.document.positionAt(mapping.start), this.document.positionAt(mapping.end)), text);
+            } else {
+                edit.insert(this.document.uri, this.document.positionAt(this.slideEndOffsets[message.slide]), newline + newline + text);
+            }
+            this.pendingSlide = message.slide;
+            if (!await vscode.workspace.applyEdit(edit)) {
+                this.pendingSlide = undefined;
+                fail('Could not update the drawing in the source file.');
+                return;
+            }
+            void this.panel.webview.postMessage({ type: 'drawingSaved' });
+        } catch (error) {
+            this.pendingSlide = undefined;
+            fail(`Could not save drawing: ${error instanceof Error ? error.message : String(error)}`);
+        }
     }
 
     private async duplicateSlide(message: { revision: unknown; slide: unknown; animate: unknown }): Promise<void> {
@@ -226,7 +294,10 @@ class SlidePreview implements vscode.Disposable {
         const edit = new vscode.WorkspaceEdit();
         const width = Math.round(message.width * 10) / 10;
         const height = Math.round(message.height * 10) / 10;
-        edit.replace(this.document.uri, range, withImageSize(mapping.content, width, height));
+        const drawing = this.drawingMappings.has(message.id) ? parseDrawing(mapping.content) : undefined;
+        edit.replace(this.document.uri, range, drawing
+            ? serializeDrawing({ ...drawing, displayWidth: width, displayHeight: height }, this.document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n')
+            : withImageSize(mapping.content, width, height));
         try {
             this.pendingSlide = message.slide;
             if (!await vscode.workspace.applyEdit(edit)) {
@@ -276,6 +347,7 @@ class SlidePreview implements vscode.Disposable {
             this.cssFilePaths = result.cssFilePaths || [];
             this.imageMappings = new Map((result.imageMappings || []).map(mapping => [mapping.start, mapping]));
             this.blockMappings = new Map((result.blockMappings || []).map(mapping => [mapping.start, mapping]));
+            this.drawingMappings = new Map((result.drawingMappings || []).map(mapping => [mapping.start, mapping]));
             const html = this.previewHtml(result.html, revision, version);
             this.compiledVersion = version;
             this.displayedRevision = revision;
@@ -371,12 +443,15 @@ class SlidePreview implements vscode.Disposable {
         }
         const offset = { x: Math.round(message.x * 10) / 10, y: Math.round(message.y * 10) / 10 };
         const style = 'style' in mapping && typeof mapping.style === 'string' ? mapping.style : undefined;
-        const previous = kind === 'image' ? getImageOffset(mapping.content) : getBlockOffset(style);
+        const drawing = kind === 'image' && this.drawingMappings.has(message.id) ? parseDrawing(mapping.content) : undefined;
+        const previous = drawing ? { x: drawing.offsetX ?? 0, y: drawing.offsetY ?? 0 } :
+            kind === 'image' ? getImageOffset(mapping.content) : getBlockOffset(style);
         if (!previous) return;
         if (previous.x === offset.x && previous.y === offset.y) return;
         const edit = new vscode.WorkspaceEdit();
-        edit.replace(this.document.uri, range, kind === 'image'
-            ? withImageOffset(mapping.content, offset) : withBlockOffset(mapping.content, style, offset));
+        edit.replace(this.document.uri, range, drawing
+            ? serializeDrawing({ ...drawing, offsetX: offset.x, offsetY: offset.y }, this.document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n')
+            : kind === 'image' ? withImageOffset(mapping.content, offset) : withBlockOffset(mapping.content, style, offset));
         try {
             this.pendingSlide = message.slide;
             if (!await vscode.workspace.applyEdit(edit)) {
@@ -453,7 +528,7 @@ class SlidePreview implements vscode.Disposable {
     private bridge(presentation: boolean, revision: number, version?: number): string {
         return `<div id="sdml-preview-error" role="alert" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#822;color:white;padding:12px;white-space:pre-wrap"></div>
 ${presentation ? `<style>
-body.sd-layout-mode :is(img[data-sd-image], [data-sd-block]) { cursor: move; outline: 2px dashed #19a7ff; outline-offset: 3px; touch-action: none; }
+body.sd-layout-mode :is([data-sd-image], [data-sd-block]) { cursor: move; outline: 2px dashed #19a7ff; outline-offset: 3px; touch-action: none; }
 body.sd-layout-mode .sd-annotation-layer { outline: none; }
 .sd-annotation-hit { position: fixed; z-index: 99990; box-sizing: border-box; border: 1px dashed #19a7ff; cursor: move; touch-action: none; }
 .sd-annotation-handle { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; background: #007acc; border: 1px solid white; cursor: nwse-resize; }
@@ -472,12 +547,13 @@ body.sd-layout-mode .sd-annotation-layer { outline: none; }
 <div id="sd-preview-toolbar" role="toolbar" aria-label="Slide preview tools">
 <button id="sd-layout-toggle" type="button" aria-pressed="${this.layoutMode}" title="Drag images or styled blocks; Shift-drag an image to move its surrounding block">Edit layout</button>
 <button id="sd-draw-toggle" type="button" aria-pressed="false">Draw</button>
+<button id="sd-insert-drawing" type="button">Insert drawing</button>
 <button id="sd-duplicate" type="button" title="Duplicate the current slide">Duplicate</button>
 <button id="sd-duplicate-animate" type="button" title="Duplicate and enable Auto-Animate on both slides">Duplicate + animate</button>
 <span id="sd-draw-controls" hidden><label>Tool <select id="sd-draw-tool"><option value="pen">Pen</option><option value="rectangle">Rectangle</option><option value="ellipse">Ellipse</option><option value="arrow">Arrow</option></select></label>
 <label>Color <input id="sd-draw-color" type="color" value="#ff3333"></label>
 <label>Width <input id="sd-draw-width" type="number" value="4" min="1" max="30" style="width: 46px"></label>
-<button id="sd-draw-save" type="button">Save fragments</button><button id="sd-draw-clear" type="button">Clear</button></span></div>` : ''}
+<button id="sd-draw-save" type="button">Save fragments</button><button id="sd-draw-clear" type="button">Clear</button></span></div>${drawingEditorMarkup}` : ''}
 <script>
 (() => {
     const vscode = acquireVsCodeApi();
@@ -487,6 +563,8 @@ body.sd-layout-mode .sd-annotation-layer { outline: none; }
     let selectedImage = null;
     let resize = null;
     let annotationDrag = null;
+    const previewRevision = ${revision};
+    ${presentation ? drawingEditorScript : ''}
     const annotationBounds = new WeakMap();
     const annotationControls = new Map();
     let annotationRefresh = 0;
@@ -614,8 +692,12 @@ body.sd-layout-mode .sd-annotation-layer { outline: none; }
         drawingVersion = savedSketch.version;
     }
     function persistSketch() {
-        if (typeof vscode.setState === 'function') vscode.setState(strokes.length ?
-            { strokes, slide: drawingSlide, size: drawingSize, version: drawingVersion } : null);
+        if (typeof vscode.setState === 'function') {
+            const old = typeof vscode.getState === 'function' ? vscode.getState() || {} : {};
+            vscode.setState(Object.assign({}, old, strokes.length ?
+                { strokes, slide: drawingSlide, size: drawingSize, version: drawingVersion } :
+                { strokes: [], slide: null, size: null, version: drawingVersion }));
+        }
     }
     function renderSketch() {
         if (!canvas) return;
@@ -746,7 +828,7 @@ body.sd-layout-mode .sd-annotation-layer { outline: none; }
     });
     document.addEventListener('dblclick', event => {
         if (!window.Reveal || !Reveal.isReady() || !(event.target instanceof Element)) return;
-        if (layoutMode && event.target.closest('img[data-sd-image], [data-sd-block]')) return;
+        if (layoutMode && event.target.closest('[data-sd-image], [data-sd-block]')) return;
         const current = Reveal.getCurrentSlide();
         if (!current || !current.contains(event.target) ||
             event.target.closest('a, button, input, textarea, select, video, audio, canvas, [contenteditable], [role="button"], .monaco-editor')) return;
@@ -783,10 +865,10 @@ body.sd-layout-mode .sd-annotation-layer { outline: none; }
         }
         if (!layoutMode || event.button !== 0 || !(event.target instanceof Element) || !window.Reveal || !Reveal.isReady()) return;
         const image = event.shiftKey ? event.target.closest('[data-sd-block]') :
-            event.target.closest('img[data-sd-image], [data-sd-block]');
+            event.target.closest('[data-sd-image], [data-sd-block]');
         const current = Reveal.getCurrentSlide();
         if (!image || !current || !current.contains(image)) return;
-        selectedImage = image.matches('img[data-sd-image]') ? image : null;
+        selectedImage = image.matches('[data-sd-image]') ? image : null;
         updateResizeHandle();
         const index = Number(current.getAttribute('data-slide-index'));
         if (!Number.isInteger(index) || index < 0) return;
@@ -902,7 +984,7 @@ body.sd-layout-mode .sd-annotation-layer { outline: none; }
     document.addEventListener('pointerup', event => finishDrag(event, false));
     document.addEventListener('pointercancel', event => finishDrag(event, true));
     document.addEventListener('dragstart', event => {
-        if (layoutMode && event.target instanceof Element && event.target.closest('img[data-sd-image]')) event.preventDefault();
+        if (layoutMode && event.target instanceof Element && event.target.closest('[data-sd-image]')) event.preventDefault();
     });
     if (window.Reveal) {
         document.addEventListener('sd-annotations-changed', () => { void refreshAnnotationControls(); });

@@ -2,7 +2,8 @@ import { ImageConverter } from "./image-converter";
 import { VideoAssetManager } from "./video-asset-manager";
 import { isFootnoteQuoteEnd, StyleParser } from "./style-parser";
 import { isRootCstNode } from "langium";
-import { List, Media, NestedStyledElement, StyledElement, Table, OrderedListItem, UnorderedListItem, isOrderedListItem } from "../language/generated/ast";
+import { Drawing as DrawingNode, List, Media, NestedStyledElement, StyledElement, Table, OrderedListItem, UnorderedListItem, isOrderedListItem } from "../language/generated/ast";
+import { drawingHtml, parseDrawing } from "./drawing";
 import { getImageOffset, getImageSize } from "./image-position";
 import { getBlockOffset } from "./block-position";
 import * as path from 'path';
@@ -31,6 +32,7 @@ export class ElementGenerator {
     private previewImagePositions = false;
     private imageMappings: Array<{ start: number; end: number; content: string }> = [];
     private blockMappings: Array<{ start: number; end: number; content: string; style?: string }> = [];
+    private drawingMappings: Array<{ start: number; end: number; content: string }> = [];
 
     public enablePreviewImagePositions(): void {
         this.previewImagePositions = true;
@@ -42,6 +44,22 @@ export class ElementGenerator {
 
     public getBlockMappings(): Array<{ start: number; end: number; content: string; style?: string }> {
         return this.blockMappings;
+    }
+
+    public getDrawingMappings(): Array<{ start: number; end: number; content: string }> {
+        return this.drawingMappings;
+    }
+
+    public generateDrawing(node: DrawingNode): string {
+        const drawing = parseDrawing(node.content);
+        let preview = '';
+        if (this.previewImagePositions && node.$cstNode) {
+            const cst = node.$cstNode;
+            this.drawingMappings.push({ start: cst.offset, end: cst.end, content: cst.text });
+            this.imageMappings.push({ start: cst.offset, end: cst.end, content: cst.text });
+            preview = ` data-sd-drawing="${cst.offset}" data-sd-image="${cst.offset}" data-sd-x="${drawing.offsetX ?? 0}" data-sd-y="${drawing.offsetY ?? 0}"`;
+        }
+        return `            ${drawingHtml(drawing, preview)}`;
     }
 
     public getBlockPreviewAttributes(block: StyledElement | NestedStyledElement): string {

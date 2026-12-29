@@ -34,6 +34,10 @@ Need a picture? Copy a screenshot or image file and paste it into your saved
 slide source. SlideDeck saves it in an `img` folder and inserts the reference.
 Use **Draw** in the preview to add arrows, shapes or pen strokes, then
 **Save fragments** to turn them into revealable steps.
+For an editable illustration, choose **Insert drawing** instead. It saves
+the shapes and their fill and border styles in the slide source; double-click
+the resulting picture in the preview to edit it again. Shapes can be grouped,
+and they animate between `{auto-animate}` slides.
 
 ### Code that tells a story
 

@@ -18,6 +18,7 @@ export interface CompilationResult {
     hasTemplate?: boolean;
     imageMappings?: Array<{ start: number; end: number; content: string }>;
     blockMappings?: Array<{ start: number; end: number; content: string; style?: string }>;
+    drawingMappings?: Array<{ start: number; end: number; content: string }>;
     hasInteractiveElements?: boolean;
     cssFilePaths?: string[];
 }
@@ -192,6 +193,7 @@ export class CompilerService {
                 slideEndOffsets: (presentation.slides?.slides || []).map(slide => slide.$cstNode?.end ?? -1),
                 imageMappings: generator.getImageMappings(),
                 blockMappings: generator.getBlockMappings(),
+                drawingMappings: generator.getDrawingMappings(),
                 cssFilePaths,
                 hasInteractiveElements: InteractiveElementDetector.hasInteractiveElements(presentation)
             };

@@ -463,6 +463,10 @@ ${slidesContent}
             slideNumber: 'c/t',
             center: true,
             backgroundTransition: 'fade',
+            // reveal's defaults, plus the SVG paint of drawing shapes
+            autoAnimateStyles: ['opacity', 'color', 'background-color', 'padding', 'font-size', 'line-height',
+                'letter-spacing', 'border-width', 'border-color', 'border-radius', 'outline', 'outline-offset',
+                'fill', 'fill-opacity', 'stroke', 'stroke-opacity', 'stroke-width'],
             ${this.hasInteractiveElements ? `
             seminar: {
                 server: window.location.protocol + '//' + window.location.hostname + ':4433',

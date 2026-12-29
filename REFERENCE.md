@@ -640,6 +640,91 @@ insertion does not delete the generated SVG files. The drawings are separate
 SVG images, not individually editable shapes; remove their fragment and SVG
 file manually if no longer needed.
 
+#### Editable drawings
+
+Choose **Insert drawing** in the preview to create a picture in the current
+slide. Pick a tool on the left and drag on the canvas; with the text tool,
+click and type the label. The panel on the right shows the fill, border and
+text settings that apply to the tool or selection: colors (or none), opacity,
+border width, and solid, dashed or dotted borders. **Show source** / **Hide
+source** toggles a live view of the DSL block.
+
+With the select tool, click a shape or drag a rectangle around several.
+Shift+click adds or removes shapes. Drag to move the selection, or drag its
+bottom-right handle to resize it (Shift keeps proportions); a single arrow has
+a handle at each end. Grouped shapes are selected and moved together.
+
+| Shortcut | Action |
+| --- | --- |
+| V, R, O, A, P, T | Select, rectangle, ellipse, arrow, pen, text tool |
+| Delete or Backspace | Delete the selection |
+| Ctrl+Z / Ctrl+Shift+Z or Ctrl+Y | Undo / redo |
+| Ctrl+G / Ctrl+Shift+G | Group / ungroup |
+| Ctrl+D, Ctrl+A | Duplicate the selection, select all |
+| Arrow keys (with Shift) | Move by 1 (10) pixels |
+| Escape | Clear the selection |
+| Ctrl+S | Save the drawing |
+
+On macOS, use Cmd instead of Ctrl.
+
+**Save drawing** inserts one `:::drawing` block in the source; double-click
+the picture in the preview to reopen it. The drawing sits in the normal slide
+flow like a picture, and **Edit layout** moves or resizes it as a whole. Its
+canvas dimensions and display dimensions are separate. A drawing can also be
+placed inside a styled block or a fragment; the fragment reveals the complete
+drawing. Drawings are independent of **Draw** annotations. Save or clear
+annotation drafts before opening a drawing.
+
+##### Animating a drawing between slides
+
+On consecutive `{auto-animate}` slides, shapes with the same `id` move, resize
+and change color from one to the other; new shapes fade in. Draw the first
+state, use **Duplicate + animate**, then edit the drawing on the copy. The
+editor assigns the ids; a shape without one is paired by its type and position
+in the list. Arrows that change direction, pen strokes that change form and
+changed text labels are not morphed.
+
+The block contains JSON so shapes remain editable in the source and by the
+visual editor. For example:
+
+```text
+:::drawing
+{
+  "width": 600,
+  "height": 300,
+  "alt": "A translucent red box",
+  "shapes": [
+    { "type": "rectangle", "x": 30, "y": 40, "width": 200, "height": 100, "style": { "fill": "#ff0000", "fillOpacity": 0.4 } },
+    { "type": "text", "x": 60, "y": 100, "text": "Hello" }
+  ]
+}
+::: end
+```
+
+Coordinates are canvas pixels. `ellipse` has the same geometry as `rectangle`;
+`arrow` has `from` and `to` points (`{"x": 0, "y": 0}`); `pen` has a `points`
+array; and `text` has `x`, `y`, `text`, and an optional `fontSize` (24). Shapes
+may have an `id` (animation pairing) and a `group` name.
+
+`style` and each of its fields are optional. Defaults are omitted when saving:
+
+| Field | Default | Default for text |
+| --- | --- | --- |
+| `fill` | `none` | `#000000` |
+| `stroke` | `#000000` | `none` |
+| `fillOpacity`, `strokeOpacity` | `1` | `1` |
+| `strokeWidth` | `3` | `3` |
+| `strokeStyle` | `solid` | `solid` |
+
+Colors are six-digit hex or `none`; `strokeStyle` is `solid`, `dashed` or
+`dotted`. The optional top-level `alt` defaults to `Drawing`; `displayWidth`,
+`displayHeight`, `offsetX` and `offsetY` are updated by layout editing.
+Generated HTML embeds inline SVG; no drawing editor is needed to present it.
+
+Saving is one undoable source edit. If the source changes while the editor is
+open, the draft is retained but cannot overwrite the changed source. Use
+**Show source** to copy the draft, then discard and reopen the drawing.
+
 To go back from a slide to its source, double-click non-interactive content on
 the current slide. The editor opens at the start of that slide. Double-clicks
 on links, controls, media and interactive widgets keep their normal behavior.

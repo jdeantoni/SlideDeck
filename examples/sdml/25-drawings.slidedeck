@@ -1,0 +1,41 @@
+{
+    author: "Julien Deantoni"
+    title: "Test drawing"
+    theme: "white"
+}
+===
+
+{auto-animate}
+# test drawing
+
+:::drawing
+{
+  "width": 600,
+  "height": 300,
+  "shapes": [
+    { "type": "rectangle", "x": 142, "y": 95.4, "width": 258.6, "height": 106.7, "id": "rectangle-1", "style": { "fill": "#2d3386", "fillOpacity": 0.2 } },
+    { "type": "rectangle", "x": 360.7, "y": 67.3, "width": 96.7, "height": 74.6, "id": "rectangle-2", "style": { "fill": "#862d2d", "fillOpacity": 0.5 } },
+    { "type": "arrow", "id": "s6ojw", "from": { "x": 403, "y": 160.5 }, "to": { "x": 422.7, "y": 141.4 } },
+    { "type": "text", "id": "s9c12", "x": 214.2, "y": 158.9, "text": "Le texte long" },
+    { "type": "text", "id": "s4934", "x": 389.3, "y": 118.2, "text": " " }
+  ]
+}
+::: end
+===
+
+{auto-animate}
+# test drawing
+
+:::drawing
+{
+  "width": 600,
+  "height": 300,
+  "shapes": [
+    { "type": "rectangle", "x": 65.1, "y": 83.9, "width": 77.5, "height": 98.7, "id": "rectangle-1", "style": { "fill": "#2d3386", "fillOpacity": 0.2 } },
+    { "type": "rectangle", "x": 352.4, "y": 93, "width": 220.7, "height": 88.8, "id": "rectangle-2", "style": { "fill": "#862d2d", "fillOpacity": 0.5 } },
+    { "type": "arrow", "id": "s6ojw", "from": { "x": 148.7, "y": 134.7 }, "to": { "x": 347.7, "y": 132.3 } },
+    { "type": "text", "id": "s9c12", "x": 78.9, "y": 143.2, "text": "Titre" },
+    { "type": "text", "id": "s4934", "x": 376.5, "y": 149.2, "text": "du texte en plus" }
+  ]
+}
+::: end

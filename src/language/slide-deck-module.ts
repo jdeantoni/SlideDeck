@@ -48,6 +48,7 @@ class SlideDeckTokenBuilder extends DefaultTokenBuilder {
                 t.name === 'LIST_MARKER' ||
                 t.name === '>' ||
                 t.name === 'MEDIA_LINE' ||
+                t.name === 'DRAWING_BLOCK' ||
                 t.name === 'CODE_BLOCK' ||
                 t.name === 'TABLE' ||
                 t.name === 'NESTED_STYLE_DELIMITER' ||  // Must be before STYLE_DELIMITER

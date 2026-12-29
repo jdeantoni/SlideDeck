@@ -93,6 +93,10 @@ export class HtmlGenerator {
         return this.sectionGenerator.getLineContentHandler().getElementGenerator().getBlockMappings();
     }
 
+    public getDrawingMappings(): Array<{ start: number; end: number; content: string }> {
+        return this.sectionGenerator.getLineContentHandler().getElementGenerator().getDrawingMappings();
+    }
+
     /**
      * Detect which features are used in the presentation and enable them in the template
      * @param presentation The presentation AST

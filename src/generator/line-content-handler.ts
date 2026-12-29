@@ -13,7 +13,8 @@ import {
     isSyncFragments,
     isEditor,
     isOutput,
-    isQrCode
+    isQrCode,
+    isDrawing
 } from "../language/generated/ast";
 import { ElementGenerator } from "./element-generator";
 import { StyleParser } from "./style-parser";
@@ -52,6 +53,9 @@ export class LineContentHandler {
      * @returns Generated HTML string
      */
     public async generateLine(line: LineContent): Promise<string> {
+        if (isDrawing(line)) {
+            return this.elementGenerator.generateDrawing(line);
+        }
         // Handle fragment elements first (animations)
         if (isFragmentElement(line)) {
             return await this.handleFragmentElement(line);
@@ -137,7 +141,9 @@ export class LineContentHandler {
         let containerHtml = `            <div${attrs.classes}${attrs.inlineStyles}${dataId}${this.elementGenerator.getBlockPreviewAttributes(line)}>\n`;
 
         for (const element of elements) {
-            if (isFragmentElement(element)) {
+            if (isDrawing(element)) {
+                containerHtml += this.elementGenerator.generateDrawing(element) + '\n';
+            } else if (isFragmentElement(element)) {
                 // Handle nested fragments
                 containerHtml += await this.handleFragmentElement(element) + '\n';
             } else if (isNestedStyledElement(element)) {
@@ -188,7 +194,9 @@ export class LineContentHandler {
         let containerHtml = `            <div${fragmentAttrs.class}${fragmentAttrs.dataAttrs}>\n`;
 
         for (const element of elements) {
-            if (isFragmentElement(element)) {
+            if (isDrawing(element)) {
+                containerHtml += this.elementGenerator.generateDrawing(element) + '\n';
+            } else if (isFragmentElement(element)) {
                 // Handle nested fragments
                 containerHtml += await this.handleFragmentElement(element) + '\n';
             } else if (isNestedStyledElement(element)) {
@@ -256,7 +264,9 @@ export class LineContentHandler {
 
         for (const element of elements) {
             // Handle fragment elements (animations)
-            if (isFragmentElement(element)) {
+            if (isDrawing(element)) {
+                containerHtml += this.elementGenerator.generateDrawing(element) + '\n';
+            } else if (isFragmentElement(element)) {
                 containerHtml += await this.handleFragmentElement(element);
                 containerHtml += '\n';
             }

@@ -4,11 +4,18 @@
   "patterns": [
     { "include": "#comment" },
     { "include": "#code" },
+    { "include": "#drawing" },
     { "include": "#metadata" },
     { "include": "#block" },
     { "include": "#inline" }
   ],
   "repository": {
+    "drawing": {
+      "name": "meta.drawing.slidedeck",
+      "begin": "^\\s*:::drawing\\s*$",
+      "end": "^\\s*::: end\\b",
+      "patterns": [{ "include": "source.json" }]
+    },
     "comment": {
       "patterns": [
         { "name": "comment.line.double-slash.slidedeck", "match": "^\\s*//.*$" },

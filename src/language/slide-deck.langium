@@ -47,7 +47,10 @@ Block:
 
 // Inline markup inside text is interpreted by the HTML generator, not this grammar.
 LineContent:
-    FragmentElement | NestedStyledElement | StyledElement | Header | List | Quote | Media | Table | Paragraph | CodeBlock | SyncFragments | Editor | Output | QrCode;
+    Drawing | FragmentElement | NestedStyledElement | StyledElement | Header | List | Quote | Media | Table | Paragraph | CodeBlock | SyncFragments | Editor | Output | QrCode;
+
+Drawing:
+    content=DRAWING_BLOCK;
 
 // Fenced code blocks retain their raw text, including optional highlight settings.
 CodeBlock:
@@ -62,13 +65,13 @@ FragmentItem:
 
 // Blocks end explicitly, allowing arbitrary nesting. :::: retains column defaults.
 FragmentElement:
-    STYLE_DELIMITER fragment=FRAGMENT_ATTRS elements+=(FragmentElement | NestedStyledElement | StyledElement | Header | List | Quote | Media | Table | Paragraph | CodeBlock | SyncFragments | Editor | Output | QrCode)+ STYLE_END;
+    STYLE_DELIMITER fragment=FRAGMENT_ATTRS elements+=(Drawing | FragmentElement | NestedStyledElement | StyledElement | Header | List | Quote | Media | Table | Paragraph | CodeBlock | SyncFragments | Editor | Output | QrCode)+ STYLE_END;
 
 NestedStyledElement:
-    NESTED_STYLE_DELIMITER (style=STYLE_ATTRS)? elements+=(FragmentElement | NestedStyledElement | StyledElement | Header | List | Quote | Media | Table | Paragraph | CodeBlock | SyncFragments | Editor | Output | QrCode)+ STYLE_END;
+    NESTED_STYLE_DELIMITER (style=STYLE_ATTRS)? elements+=(Drawing | FragmentElement | NestedStyledElement | StyledElement | Header | List | Quote | Media | Table | Paragraph | CodeBlock | SyncFragments | Editor | Output | QrCode)+ STYLE_END;
 
 StyledElement:
-    STYLE_DELIMITER (style=STYLE_ATTRS)? elements+=(FragmentElement | NestedStyledElement | StyledElement | Header | List | Quote | Media | Table | Paragraph | CodeBlock | SyncFragments | Editor | Output | QrCode)+ STYLE_END;
+    STYLE_DELIMITER (style=STYLE_ATTRS)? elements+=(Drawing | FragmentElement | NestedStyledElement | StyledElement | Header | List | Quote | Media | Table | Paragraph | CodeBlock | SyncFragments | Editor | Output | QrCode)+ STYLE_END;
 
 // Indentation is recovered from source positions by the generator for nested lists.
 List:
@@ -139,6 +142,9 @@ terminal TEMPLATE_IMPORT returns string:
 terminal TEMPLATE_DEFINITION: /@template(?=[ \t]*(?:\r?\n|\{))/;
 terminal FOOTER_KEY: /footer[ \t]*:/;
 terminal COVER_IMAGE_KEY: /cover-image[ \t]*:/;
+
+terminal DRAWING_BLOCK returns string:
+    /:::drawing[ \t]*\r?\n[\s\S]*?\r?\n[ \t]*:::[ \t]+end\b/;
 
 terminal CODE_BLOCK returns string:
     /```[a-zA-Z0-9_\-]*(?:\s*\[(?:(?:highlight:\s*(?:block|function|class|line-by-line|all|none))|(?:lines:\s*["'][^"']+["'])|(?:start:\s*\d+)|\s)+\])?[\r\n]([\s\S]*?)```/;
