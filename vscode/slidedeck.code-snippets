@@ -22,5 +22,6 @@
   "Inline style": { "prefix": "sdml-inline", "body": "[${1:text}]{${2:color: 'red'}}", "description": "Style part of a line" },
   "Hover note": { "prefix": "sdml-note", "body": "[${1:text}]{note: '${2:Explanation}'}", "description": "Native browser hover note" },
   "Footnote": { "prefix": "sdml-footnote", "body": "[${1:text}]{footnote: '${2:Explanation}'}", "description": "Numbered footnote on the slide" },
+  "Drawing": { "prefix": "sdml-drawing", "body": [":::drawing", "{", "  \"width\": ${1:600},", "  \"height\": ${2:300},", "  \"shapes\": [", "    { \"type\": \"${3|rectangle,ellipse|}\", \"x\": ${4:40}, \"y\": ${5:40}, \"width\": ${6:200}, \"height\": ${7:100} }", "  ]", "}", "::: end", "$0"], "description": "Editable drawing (double-click it in the preview)" },
   "Synchronized fragments": { "prefix": "sdml-sync", "body": [":::[sync-fragments]", "${1:First fragment}", "[---]", "${2:Second fragment}", ":::[sync-fragments]", "$0"], "description": "Fragments synchronized with a code block" }
 }

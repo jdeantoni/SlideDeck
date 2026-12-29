@@ -733,9 +733,11 @@ errors and wait for it to update before navigating.
 
 The extension provides syntax coloring, language-server diagnostics and
 completion, and snippets. Type `sdml-` and choose a suggestion such as
-`sdml-slide`, `sdml-fragment`, `sdml-link`, or `sdml-footnote` (or press
-Ctrl+Space). If coloring is missing, check that the language mode in the
-bottom-right corner is **SlideDeck**.
+`sdml-slide`, `sdml-fragment`, `sdml-drawing`, `sdml-link`, or `sdml-footnote`
+(or press Ctrl+Space). Inside a `:::drawing` block, Ctrl+Space suggests the
+properties of the drawing, shape, style or point, and the values of `type`,
+`fill`, `stroke` and `strokeStyle`. If coloring is missing, check that the
+language mode in the bottom-right corner is **SlideDeck**.
 
 The extension identifier is now `slidedeck.slidedeck`. Uninstall the old
 `slidedeckml.slidedeckml` extension after installing SlideDeck to avoid

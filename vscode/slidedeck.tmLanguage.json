@@ -12,8 +12,10 @@
   "repository": {
     "drawing": {
       "name": "meta.drawing.slidedeck",
-      "begin": "^\\s*:::drawing\\s*$",
-      "end": "^\\s*::: end\\b",
+      "begin": "^\\s*(:::drawing)\\s*$",
+      "beginCaptures": { "1": { "name": "keyword.control.directive.slidedeck" } },
+      "end": "^\\s*(::: end)\\b",
+      "endCaptures": { "1": { "name": "keyword.control.directive.slidedeck" } },
       "patterns": [{ "include": "source.json" }]
     },
     "comment": {

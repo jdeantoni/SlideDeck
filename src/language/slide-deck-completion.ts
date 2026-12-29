@@ -4,6 +4,7 @@ import { DefaultCompletionProvider, LangiumDocument, LangiumServices } from 'lan
 import { getCSSLanguageService, newCSSDataProvider } from 'vscode-css-languageservice';
 import { CompletionItem, CompletionItemKind, CompletionList, CompletionParams, InsertTextFormat, TextEdit } from 'vscode-languageserver';
 import { TextDocument } from 'vscode-languageserver-textdocument';
+import { drawingBodyStart, drawingCompletions } from './drawing-completion';
 
 interface Snippet {
     prefix: string;
@@ -124,6 +125,10 @@ export class SlideDeckCompletionProvider extends DefaultCompletionProvider {
                 }
             }
             return this.metadataCompletions(doc, bounds, offset);
+        }
+        const drawing = drawingBodyStart(before);
+        if (drawing !== undefined && !inCodeOrComment(before.slice(0, before.lastIndexOf(':::drawing')))) {
+            return drawingCompletions(doc, drawing, offset);
         }
         if (inCodeOrComment(before)) return CompletionList.create([], false);
 

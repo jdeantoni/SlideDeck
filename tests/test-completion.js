@@ -155,6 +155,21 @@ async function main() {
     result = await complete('===\n:::quiz "Quiz"\nquestion: "Q"\n|');
     item(result, 'choice');
     assert.ok(!result.items.some(candidate => candidate.label === 'sdml-slide'));
+    const labels = () => result.items.map(candidate => candidate.label);
+    const drawing = body => complete(`===\n:::drawing\n${body}\n::: end`);
+    result = await drawing('{\n  "width": 600,\n  |\n}');
+    assert.deepStrictEqual(labels().slice(0, 3), ['height', 'alt', 'shapes']);
+    result = await drawing('{ "shapes": [\n  { "type": "arrow", "fr|" }\n] }');
+    assert.deepStrictEqual(labels(), ['from', 'to', 'style', 'id', 'group']);
+    assert.match(apply(result, 'from'), /"type": "arrow", "from": \{ "x": \$\{1:0\}/);
+    result = await drawing('{ "shapes": [{ "type": "text", "style": { "fi|": "none" } }] }');
+    assert.match(apply(result, 'fill'), /"style": \{ "fill": "none" \}/);
+    result = await drawing('{ "shapes": [{ "type": "pen", "style": { "strokeStyle": "da|" } }] }');
+    assert.match(apply(result, 'dashed'), /"strokeStyle": "dashed" \}/);
+    result = await drawing('{ "shapes": [{ "type": "text", "text": "sdml-|" }] }');
+    assert.deepStrictEqual(labels(), []);
+    result = await complete('===\n:::drawing\n{}\n::: end\nsdml-|');
+    item(result, 'sdml-drawing');
     await checkLanguageServer();
     console.log('Completion tests passed');
 }
